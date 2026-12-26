@@ -8,6 +8,11 @@ const pinoHttp = require('pino-http');
 const env = require('./config/env');
 const { getDBStatus } = require('./config/db');
 const { getRedisStatus } = require('./config/redis');
+const authRoutes = require('./routes/auth.routes');
+const {
+  notFoundHandler,
+  errorHandler,
+} = require('./middlewares/error.middleware');
 
 const logger = pino({
   name: 'tradeforge-api',
@@ -71,42 +76,11 @@ app.get('/health', (req, res) => {
   });
 });
 
-// 404 handler (Express 4 & 5 compatible)
-app.use((req, res) => {
-  return res.status(404).json({
-    success: false,
-    data: null,
-    error: {
-      code: 'NOT_FOUND',
-      message: `Route ${req.method} ${req.originalUrl} not found.`,
-    },
-  });
-});
+// API v1 routes
+app.use('/api/v1/auth', authRoutes);
 
-// Global error handler (standardized response envelope)
-// eslint-disable-next-line no-unused-vars
-app.use((err, req, res, next) => {
-  const statusCode =
-    Number.isInteger(err.statusCode) && err.statusCode >= 400 && err.statusCode < 600
-      ? err.statusCode
-      : 500;
-
-  if (statusCode >= 500) {
-    req.log?.error({ err }, 'Unhandled server error') ||
-      logger.error({ err }, 'Unhandled server error');
-  }
-
-  return res.status(statusCode).json({
-    success: false,
-    data: null,
-    error: {
-      code: err.code || 'INTERNAL_SERVER_ERROR',
-      message:
-        statusCode >= 500 && env.NODE_ENV === 'production'
-          ? 'An unexpected internal error occurred.'
-          : err.message || 'An unexpected error occurred.',
-    },
-  });
-});
+// 404 & global error handlers
+app.use(notFoundHandler);
+app.use(errorHandler);
 
 module.exports = { app, logger };

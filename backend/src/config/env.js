@@ -1,7 +1,7 @@
 const dotenv = require('dotenv');
 const { z } = require('zod');
 
-dotenv.config();
+dotenv.config({ quiet: process.env.NODE_ENV === 'test' });
 
 const isValidMongoUri = (value) =>
   value.startsWith('mongodb://') || value.startsWith('mongodb+srv://');
