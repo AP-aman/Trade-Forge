@@ -9,6 +9,7 @@ const env = require('./config/env');
 const { getDBStatus } = require('./config/db');
 const { getRedisStatus } = require('./config/redis');
 const authRoutes = require('./routes/auth.routes');
+const priceRoutes = require('./routes/price.routes');
 const {
   notFoundHandler,
   errorHandler,
@@ -78,6 +79,7 @@ app.get('/health', (req, res) => {
 
 // API v1 routes
 app.use('/api/v1/auth', authRoutes);
+app.use('/api/v1', priceRoutes);
 
 // 404 & global error handlers
 app.use(notFoundHandler);

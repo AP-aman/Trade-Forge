@@ -3,6 +3,15 @@ const env = require('./src/config/env');
 const { app, logger } = require('./src/app');
 const { connectDB, disconnectDB } = require('./src/config/db');
 const { connectRedis, disconnectRedis } = require('./src/config/redis');
+const {
+  startPricePoller,
+  stopPricePoller,
+} = require('./src/workers/pricePoller.worker');
+const {
+  initPriceStream,
+  closePriceStream,
+} = require('./src/sockets/priceStream.socket');
+const { shutdownPricingBreakers } = require('./src/services/pricing.service');
 
 const SHUTDOWN_TIMEOUT_MS = 10_000;
 
@@ -37,6 +46,9 @@ const gracefulShutdown = async (signal, exitCode = 0) => {
   forceTimer.unref();
 
   try {
+    stopPricePoller();
+    await closePriceStream();
+    shutdownPricingBreakers();
     await closeHttpServer();
     await disconnectRedis();
     await disconnectDB();
@@ -67,6 +79,8 @@ const startServer = async () => {
   try {
     await connectDB();
     await connectRedis();
+    await initPriceStream(server);
+    await startPricePoller();
 
     server.listen(env.PORT, () => {
       logger.info(
@@ -76,6 +90,9 @@ const startServer = async () => {
     });
   } catch (err) {
     logger.fatal({ err }, 'Failed to start TradeForge API');
+    stopPricePoller();
+    await closePriceStream().catch(() => {});
+    shutdownPricingBreakers();
     await disconnectRedis().catch(() => {});
     await disconnectDB().catch(() => {});
     process.exit(1);
