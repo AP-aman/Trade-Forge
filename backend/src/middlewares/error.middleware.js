@@ -49,6 +49,13 @@ const normalizeError = (err) => {
         'EMAIL_ALREADY_EXISTS'
       );
     }
+    if (key === 'idempotencyKey') {
+      return new AppError(
+        'A trade with this Idempotency-Key has already been recorded.',
+        409,
+        'DUPLICATE_ORDER'
+      );
+    }
     return new AppError(
       key ? `${key} already exists.` : 'Duplicate resource conflict.',
       409,
