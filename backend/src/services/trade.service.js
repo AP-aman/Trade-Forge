@@ -10,6 +10,7 @@ const {
   decimalToString,
 } = require('../models');
 const pricingService = require('./pricing.service');
+const { enqueuePostTradeJob } = require('../workers/postTrade.worker');
 const { AppError } = require('../middlewares/error.middleware');
 
 const toDec = (value) =>
@@ -237,6 +238,18 @@ const placeTrade = async ({
       await session.endSession();
     }
 
+    await enqueuePostTradeJob({
+      orderId: orderDoc._id.toString(),
+      userId: userId.toString(),
+      symbol,
+      side,
+      orderType: 'MARKET',
+      price: executionPrice,
+      quantity,
+      totalAmount,
+      filledAt: orderDoc.filledAt.toISOString(),
+    });
+
     return {
       order: orderDoc.toJSON(),
       transaction: transactionDoc.toJSON(),
@@ -388,6 +401,12 @@ const cancelOrder = async (userId, orderId) => {
 };
 
 module.exports = {
+  toDec,
+  computeTotal,
+  reserveOrDebitWallet,
+  creditWallet,
+  upsertAssetOnBuy,
+  debitAssetOnSell,
   placeTrade,
   getUserOrders,
   cancelOrder,

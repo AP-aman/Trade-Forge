@@ -8,6 +8,10 @@ const {
   stopPricePoller,
 } = require('./src/workers/pricePoller.worker');
 const {
+  startPostTradeWorker,
+  closePostTradeWorker,
+} = require('./src/workers/postTrade.worker');
+const {
   initPriceStream,
   closePriceStream,
 } = require('./src/sockets/priceStream.socket');
@@ -48,6 +52,7 @@ const gracefulShutdown = async (signal, exitCode = 0) => {
   try {
     stopPricePoller();
     await closePriceStream();
+    await closePostTradeWorker();
     shutdownPricingBreakers();
     await closeHttpServer();
     await disconnectRedis();
@@ -79,6 +84,7 @@ const startServer = async () => {
   try {
     await connectDB();
     await connectRedis();
+    await startPostTradeWorker();
     await initPriceStream(server);
     await startPricePoller();
 
@@ -92,6 +98,7 @@ const startServer = async () => {
     logger.fatal({ err }, 'Failed to start TradeForge API');
     stopPricePoller();
     await closePriceStream().catch(() => {});
+    await closePostTradeWorker().catch(() => {});
     shutdownPricingBreakers();
     await disconnectRedis().catch(() => {});
     await disconnectDB().catch(() => {});
