@@ -1,6 +1,8 @@
 const pino = require('pino');
 const env = require('../config/env');
+const { getDBStatus } = require('../config/db');
 const { refreshAllPrices } = require('../services/pricing.service');
+const { matchOpenOrdersForTicks } = require('../services/orderMatcher.service');
 
 const logger = pino({
   name: 'price-poller',
@@ -18,7 +20,10 @@ const runPollCycle = async () => {
 
   isPolling = true;
   try {
-    await refreshAllPrices();
+    const ticks = await refreshAllPrices();
+    if (getDBStatus() === 'connected') {
+      await matchOpenOrdersForTicks(ticks);
+    }
   } catch (err) {
     logger.error({ err }, 'Price poll cycle failed');
   } finally {
