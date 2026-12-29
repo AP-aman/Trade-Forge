@@ -1,0 +1,26 @@
+import './globals.css';
+import { AuthProvider } from '@/context/AuthContext';
+import Navbar from '@/components/Navbar';
+
+export const metadata = {
+  title: 'TradeForge — Algorithmic Paper Trading & Backtesting Terminal',
+  description:
+    'Real-time algorithmic paper trading, WebSocket market feeds, quantitative backtesting, and portfolio ledger.',
+};
+
+export default function RootLayout({ children }) {
+  return (
+    <html lang="en" className="dark">
+      <body className="min-h-screen bg-[#0b0e14] text-slate-100 antialiased">
+        <AuthProvider>
+          <div className="flex min-h-screen flex-col">
+            <Navbar />
+            <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-4 sm:px-6">
+              {children}
+            </main>
+          </div>
+        </AuthProvider>
+      </body>
+    </html>
+  );
+}
