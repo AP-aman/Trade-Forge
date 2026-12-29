@@ -1,0 +1,295 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import Decimal from 'decimal.js';
+import { Lock, ShieldCheck } from 'lucide-react';
+import { useAuth } from '@/context/AuthContext';
+import { createIdempotencyKey, tradeApi } from '@/lib/api';
+import { formatMoney, formatPrice } from '@/lib/format';
+
+const ORDER_TYPES = ['MARKET', 'LIMIT', 'STOP_LOSS', 'TAKE_PROFIT'];
+
+export default function OrderTicket({
+  symbol,
+  liveTick,
+  heldQuantity = '0',
+  onTradeSuccess,
+}) {
+  const { isAuthenticated, wallet, updateWallet } = useAuth();
+  const [side, setSide] = useState('BUY');
+  const [orderType, setOrderType] = useState('MARKET');
+  const [quantity, setQuantity] = useState('0.1');
+  const [targetPrice, setTargetPrice] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [feedback, setFeedback] = useState(null);
+
+  const livePriceStr = liveTick?.price || '0';
+
+  useEffect(() => {
+    if (orderType !== 'MARKET' && liveTick?.price) {
+      setTargetPrice((prev) => prev || liveTick.price);
+    }
+  }, [orderType, symbol, liveTick?.price]);
+
+  const effectivePriceStr =
+    orderType === 'MARKET' ? livePriceStr : targetPrice || livePriceStr;
+
+  let estimatedTotal = '0.00';
+  try {
+    if (quantity && effectivePriceStr) {
+      const q = new Decimal(quantity);
+      const p = new Decimal(effectivePriceStr);
+      if (q.gt(0) && p.gt(0)) {
+        estimatedTotal = q.mul(p).toFixed(2);
+      }
+    }
+  } catch {
+    estimatedTotal = '0.00';
+  }
+
+  const applyPercentageSize = (pct) => {
+    setFeedback(null);
+    try {
+      const factor = new Decimal(pct).div(100);
+      if (side === 'BUY') {
+        const cash = new Decimal(String(wallet?.balance || '0'));
+        const refPrice = new Decimal(effectivePriceStr || '0');
+        if (cash.lte(0) || refPrice.lte(0)) return;
+        const maxQty = cash
+          .mul(factor)
+          .div(refPrice)
+          .toDecimalPlaces(4, Decimal.ROUND_DOWN);
+        if (maxQty.gt(0)) setQuantity(maxQty.toFixed());
+      } else {
+        const held = new Decimal(String(heldQuantity || '0'));
+        if (held.lte(0)) return;
+        const sellQty = held
+          .mul(factor)
+          .toDecimalPlaces(6, Decimal.ROUND_DOWN);
+        if (sellQty.gt(0)) setQuantity(sellQty.toFixed());
+      }
+    } catch {
+      // Ignore invalid numeric draft
+    }
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!isAuthenticated || submitting) return;
+
+    setSubmitting(true);
+    setFeedback(null);
+
+    try {
+      const payload = {
+        symbol,
+        side,
+        orderType,
+        quantity: quantity.trim(),
+        ...(orderType !== 'MARKET'
+          ? { targetPrice: targetPrice.trim() }
+          : {}),
+      };
+
+      const data = await tradeApi.placeTrade(payload, createIdempotencyKey());
+      if (data?.wallet) {
+        updateWallet(data.wallet);
+      }
+
+      setFeedback({
+        type: 'success',
+        message:
+          data.order?.status === 'FILLED'
+            ? `${side} ${quantity} ${symbol} filled @ ${formatPrice(data.order.filledPrice)}`
+            : `${orderType} ${side} queued (${data.order?.status}) @ ${formatPrice(data.order?.targetPrice)}`,
+      });
+
+      if (onTradeSuccess) {
+        onTradeSuccess(data);
+      }
+    } catch (err) {
+      setFeedback({
+        type: 'error',
+        message: err.message || 'Trade execution failed',
+      });
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <section className="flex flex-col rounded-xl border border-[#1f293d] bg-[#111622] p-4">
+      <div className="mb-3 flex items-center justify-between">
+        <div>
+          <h2 className="text-sm font-semibold text-white">Order Ticket</h2>
+          <p className="text-[11px] text-slate-400">
+            {symbol} · {liveTick ? `${formatPrice(liveTick.price)} ${liveTick.quoteCurrency}` : 'Loading...'}
+          </p>
+        </div>
+        <span className="inline-flex items-center gap-1 rounded bg-[#182133] px-2 py-0.5 text-[10px] font-medium text-emerald-300">
+          <ShieldCheck className="h-3 w-3" />
+          ACID + Idempotent
+        </span>
+      </div>
+
+      {/* Side Selector */}
+      <div className="mb-3 grid grid-cols-2 gap-1 rounded-lg bg-[#0b0e14] p-1">
+        <button
+          type="button"
+          onClick={() => {
+            setSide('BUY');
+            setFeedback(null);
+          }}
+          className={`rounded-md py-2 text-xs font-bold tracking-wide transition ${
+            side === 'BUY'
+              ? 'bg-emerald-500 text-slate-950 shadow'
+              : 'text-slate-400 hover:text-white'
+          }`}
+        >
+          BUY
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setSide('SELL');
+            setFeedback(null);
+          }}
+          className={`rounded-md py-2 text-xs font-bold tracking-wide transition ${
+            side === 'SELL'
+              ? 'bg-rose-500 text-white shadow'
+              : 'text-slate-400 hover:text-white'
+          }`}
+        >
+          SELL
+        </button>
+      </div>
+
+      {/* Order Type Pills */}
+      <div className="mb-3 grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+        {ORDER_TYPES.map((type) => (
+          <button
+            key={type}
+            type="button"
+            onClick={() => {
+              setOrderType(type);
+              setFeedback(null);
+            }}
+            className={`rounded-md border px-2 py-1.5 text-[10px] font-semibold transition ${
+              orderType === type
+                ? 'border-emerald-500/60 bg-emerald-500/15 text-emerald-300'
+                : 'border-[#1f293d] bg-[#151b28] text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            {type.replace('_', ' ')}
+          </button>
+        ))}
+      </div>
+
+      <form onSubmit={handleSubmit} className="space-y-3">
+        {orderType !== 'MARKET' && (
+          <div>
+            <label className="mb-1 block text-[11px] font-medium text-slate-400">
+              Trigger / Target Price
+            </label>
+            <input
+              type="text"
+              inputMode="decimal"
+              value={targetPrice}
+              onChange={(e) => setTargetPrice(e.target.value)}
+              placeholder={livePriceStr}
+              required
+              className="tabular-nums w-full rounded-lg border border-[#253047] bg-[#0b0e14] px-3 py-2 text-sm text-white outline-none focus:border-emerald-500"
+            />
+          </div>
+        )}
+
+        <div>
+          <div className="mb-1 flex items-center justify-between text-[11px]">
+            <label className="font-medium text-slate-400">Quantity</label>
+            <span className="tabular-nums text-slate-400">
+              {side === 'BUY'
+                ? `Avail: ${formatMoney(wallet?.balance || '0', wallet?.currency || 'INR')}`
+                : `Held: ${heldQuantity} ${symbol}`}
+            </span>
+          </div>
+          <input
+            type="text"
+            inputMode="decimal"
+            value={quantity}
+            onChange={(e) => setQuantity(e.target.value)}
+            placeholder="0.1"
+            required
+            className="tabular-nums w-full rounded-lg border border-[#253047] bg-[#0b0e14] px-3 py-2 text-sm text-white outline-none focus:border-emerald-500"
+          />
+
+          <div className="mt-2 grid grid-cols-3 gap-1.5">
+            {[25, 50, 100].map((pct) => (
+              <button
+                key={pct}
+                type="button"
+                onClick={() => applyPercentageSize(pct)}
+                disabled={!isAuthenticated}
+                className="rounded border border-[#253047] bg-[#151b28] py-1 text-[11px] font-medium text-slate-300 transition hover:border-slate-500 disabled:opacity-40"
+              >
+                {pct}%
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="rounded-lg border border-[#1f293d] bg-[#0d121c] px-3 py-2.5 text-xs">
+          <div className="flex items-center justify-between">
+            <span className="text-slate-400">Execution Mode</span>
+            <span className="font-medium text-slate-200">
+              {orderType === 'MARKET' ? 'Instant Market' : `Auto ${orderType}`}
+            </span>
+          </div>
+          <div className="mt-1 flex items-center justify-between">
+            <span className="text-slate-400">Estimated Total</span>
+            <span className="tabular-nums font-semibold text-white">
+              {estimatedTotal}{' '}
+              <span className="text-[10px] font-normal text-slate-400">
+                {liveTick?.quoteCurrency || ''}
+              </span>
+            </span>
+          </div>
+        </div>
+
+        {feedback && (
+          <div
+            className={`rounded-lg border px-3 py-2 text-xs ${
+              feedback.type === 'success'
+                ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
+                : 'border-rose-500/40 bg-rose-500/10 text-rose-300'
+            }`}
+          >
+            {feedback.message}
+          </div>
+        )}
+
+        {isAuthenticated ? (
+          <button
+            type="submit"
+            disabled={submitting}
+            className={`w-full rounded-lg py-2.5 text-sm font-bold transition disabled:opacity-50 ${
+              side === 'BUY'
+                ? 'bg-emerald-500 text-slate-950 hover:bg-emerald-400'
+                : 'bg-rose-500 text-white hover:bg-rose-400'
+            }`}
+          >
+            {submitting ? 'Executing ACID Trade...' : `${side} ${symbol}`}
+          </button>
+        ) : (
+          <Link
+            href="/login"
+            className="flex w-full items-center justify-center gap-2 rounded-lg border border-emerald-500/40 bg-emerald-500/10 py-2.5 text-xs font-semibold text-emerald-300 transition hover:bg-emerald-500/20"
+          >
+            <Lock className="h-3.5 w-3.5" />
+            Login to Place Paper Trades
+          </Link>
+        )}
+      </form>
+    </section>
+  );
+}

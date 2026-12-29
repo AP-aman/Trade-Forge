@@ -1,0 +1,391 @@
+'use client';
+
+import { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
+import { Award, Lock, RefreshCw, TrendingUp, Wallet } from 'lucide-react';
+import { useAuth } from '@/context/AuthContext';
+import { portfolioApi } from '@/lib/api';
+import {
+  formatDateTime,
+  formatMoney,
+  formatPercent,
+  formatPrice,
+  isNegative,
+  isPositive,
+} from '@/lib/format';
+
+const SYMBOLS = ['', 'BTCUSDT', 'ETHUSDT', 'SOLUSDT', 'RELIANCE', 'TCS', 'INFY'];
+
+export default function PortfolioPage() {
+  const { isAuthenticated, loading: authLoading } = useAuth();
+  const [portfolio, setPortfolio] = useState(null);
+  const [transactions, setTransactions] = useState([]);
+  const [pagination, setPagination] = useState({ page: 1, totalPages: 1, total: 0 });
+  const [leaderboard, setLeaderboard] = useState([]);
+  const [symbolFilter, setSymbolFilter] = useState('');
+  const [sideFilter, setSideFilter] = useState('');
+  const [page, setPage] = useState(1);
+  const [loading, setLoading] = useState(false);
+
+  const loadData = useCallback(async () => {
+    setLoading(true);
+    try {
+      const lbPromise = portfolioApi.getLeaderboard(15);
+
+      if (isAuthenticated) {
+        const [summaryData, txData, lbData] = await Promise.all([
+          portfolioApi.getSummary(),
+          portfolioApi.getTransactions({
+            page,
+            limit: 10,
+            ...(symbolFilter ? { symbol: symbolFilter } : {}),
+            ...(sideFilter ? { side: sideFilter } : {}),
+          }),
+          lbPromise,
+        ]);
+        setPortfolio(summaryData);
+        setTransactions(txData.transactions || []);
+        setPagination(txData.pagination || { page: 1, totalPages: 1, total: 0 });
+        setLeaderboard(lbData.leaderboard || []);
+      } else {
+        const lbData = await lbPromise;
+        setLeaderboard(lbData.leaderboard || []);
+      }
+    } finally {
+      setLoading(false);
+    }
+  }, [isAuthenticated, page, symbolFilter, sideFilter]);
+
+  useEffect(() => {
+    if (!authLoading) {
+      loadData();
+    }
+  }, [authLoading, loadData]);
+
+  const pnlColor = (val) =>
+    isPositive(val)
+      ? 'text-emerald-400'
+      : isNegative(val)
+        ? 'text-rose-400'
+        : 'text-slate-300';
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-bold text-white">Portfolio & Ledger</h1>
+          <p className="text-xs text-slate-400">
+            Real-time Decimal128 valuation, holdings, immutable trade passbook & rankings
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={loadData}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-[#253047] bg-[#151b28] px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-slate-500"
+        >
+          <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
+          Refresh
+        </button>
+      </div>
+
+      {!authLoading && !isAuthenticated ? (
+        <div className="rounded-xl border border-[#1f293d] bg-[#111622] p-8 text-center">
+          <Lock className="mx-auto mb-2 h-6 w-6 text-slate-400" />
+          <p className="text-sm text-slate-300">
+            Sign in to view your personal portfolio net worth, holdings, and ledger.
+          </p>
+          <Link
+            href="/login"
+            className="mt-4 inline-block rounded-lg bg-emerald-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-emerald-400"
+          >
+            Login Now
+          </Link>
+        </div>
+      ) : portfolio ? (
+        <>
+          {/* 4 KPI Cards */}
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="rounded-xl border border-[#1f293d] bg-[#111622] p-4">
+              <div className="flex items-center justify-between text-xs text-slate-400">
+                <span>Total Net Worth</span>
+                <TrendingUp className="h-4 w-4 text-emerald-400" />
+              </div>
+              <p className="tabular-nums mt-2 text-2xl font-bold text-white">
+                {formatMoney(portfolio.summary.totalNetWorth, portfolio.currency)}
+              </p>
+              <p className="mt-1 text-[11px] text-slate-400">
+                Initial Capital: {formatMoney(portfolio.initialCapital, portfolio.currency)}
+              </p>
+            </div>
+
+            <div className="rounded-xl border border-[#1f293d] bg-[#111622] p-4">
+              <div className="flex items-center justify-between text-xs text-slate-400">
+                <span>Available Cash</span>
+                <Wallet className="h-4 w-4 text-sky-400" />
+              </div>
+              <p className="tabular-nums mt-2 text-2xl font-bold text-white">
+                {formatMoney(portfolio.cash.availableBalance, portfolio.currency)}
+              </p>
+              <p className="tabular-nums mt-1 text-[11px] text-amber-300">
+                Locked in Open Orders: {formatMoney(portfolio.cash.lockedBalance, portfolio.currency)}
+              </p>
+            </div>
+
+            <div className="rounded-xl border border-[#1f293d] bg-[#111622] p-4">
+              <div className="text-xs text-slate-400">Total Profit / Loss</div>
+              <p
+                className={`tabular-nums mt-2 text-2xl font-bold ${pnlColor(portfolio.summary.totalPnL)}`}
+              >
+                {formatMoney(portfolio.summary.totalPnL, portfolio.currency)}
+              </p>
+              <p className="tabular-nums mt-1 text-[11px] text-slate-400">
+                Realized: {formatMoney(portfolio.summary.totalRealizedPnL, portfolio.currency)} · Unrealized: {formatMoney(portfolio.summary.totalUnrealizedPnL, portfolio.currency)}
+              </p>
+            </div>
+
+            <div className="rounded-xl border border-[#1f293d] bg-[#111622] p-4">
+              <div className="text-xs text-slate-400">Overall ROI %</div>
+              <p
+                className={`tabular-nums mt-2 text-2xl font-bold ${pnlColor(portfolio.summary.roiPercent)}`}
+              >
+                {formatPercent(portfolio.summary.roiPercent)}
+              </p>
+              <p className="mt-1 text-[11px] text-slate-400">
+                Executed Trades: {portfolio.summary.totalTrades}
+              </p>
+            </div>
+          </div>
+
+          {/* Holdings Table */}
+          <section className="rounded-xl border border-[#1f293d] bg-[#111622] p-4">
+            <h2 className="mb-3 text-sm font-semibold text-white">
+              Current Holdings ({portfolio.holdings.length})
+            </h2>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[680px] text-left text-xs">
+                <thead>
+                  <tr className="border-b border-[#1f293d] text-[11px] uppercase text-slate-400">
+                    <th className="pb-2">Asset</th>
+                    <th className="pb-2 text-right">Qty</th>
+                    <th className="pb-2 text-right">Avg Buy</th>
+                    <th className="pb-2 text-right">Live Price</th>
+                    <th className="pb-2 text-right">Current Value</th>
+                    <th className="pb-2 text-right">Unrealized P&amp;L</th>
+                    <th className="pb-2 text-right">Allocation</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#1a2234]">
+                  {portfolio.holdings.length === 0 ? (
+                    <tr>
+                      <td colSpan={7} className="py-6 text-center text-slate-400">
+                        No open positions yet. Visit Terminal to place your first trade.
+                      </td>
+                    </tr>
+                  ) : (
+                    portfolio.holdings.map((h) => (
+                      <tr key={h.symbol} className="hover:bg-[#151b28]/60">
+                        <td className="py-2.5">
+                          <span className="font-semibold text-white">{h.symbol}</span>
+                          <span className="ml-2 text-[11px] text-slate-400">{h.name}</span>
+                        </td>
+                        <td className="tabular-nums py-2.5 text-right text-slate-200">
+                          {h.quantity}
+                        </td>
+                        <td className="tabular-nums py-2.5 text-right text-slate-300">
+                          {formatPrice(h.avgBuyPrice)}
+                        </td>
+                        <td className="tabular-nums py-2.5 text-right text-white">
+                          {formatPrice(h.livePrice)}
+                        </td>
+                        <td className="tabular-nums py-2.5 text-right font-semibold text-white">
+                          {h.currentValue}
+                        </td>
+                        <td
+                          className={`tabular-nums py-2.5 text-right font-semibold ${pnlColor(h.unrealizedPnL)}`}
+                        >
+                          {h.unrealizedPnL} ({formatPercent(h.unrealizedPnLPercent)})
+                        </td>
+                        <td className="tabular-nums py-2.5 text-right text-slate-300">
+                          {h.allocationPercent}%
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          {/* Immutable Transaction Ledger */}
+          <section className="rounded-xl border border-[#1f293d] bg-[#111622] p-4">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-sm font-semibold text-white">
+                  Immutable Transaction Passbook ({pagination.total})
+                </h2>
+                <p className="text-[11px] text-slate-400">
+                  Append-only financial audit ledger
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <select
+                  value={symbolFilter}
+                  onChange={(e) => {
+                    setPage(1);
+                    setSymbolFilter(e.target.value);
+                  }}
+                  className="rounded-lg border border-[#253047] bg-[#0b0e14] px-2.5 py-1.5 text-xs text-slate-200 outline-none"
+                >
+                  {SYMBOLS.map((s) => (
+                    <option key={s || 'all'} value={s}>
+                      {s || 'All Symbols'}
+                    </option>
+                  ))}
+                </select>
+                <select
+                  value={sideFilter}
+                  onChange={(e) => {
+                    setPage(1);
+                    setSideFilter(e.target.value);
+                  }}
+                  className="rounded-lg border border-[#253047] bg-[#0b0e14] px-2.5 py-1.5 text-xs text-slate-200 outline-none"
+                >
+                  <option value="">All Sides</option>
+                  <option value="BUY">BUY</option>
+                  <option value="SELL">SELL</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[640px] text-left text-xs">
+                <thead>
+                  <tr className="border-b border-[#1f293d] text-[11px] uppercase text-slate-400">
+                    <th className="pb-2">Timestamp</th>
+                    <th className="pb-2">Symbol</th>
+                    <th className="pb-2">Side</th>
+                    <th className="pb-2 text-right">Price</th>
+                    <th className="pb-2 text-right">Qty</th>
+                    <th className="pb-2 text-right">Total Amount</th>
+                    <th className="pb-2 text-right">Idempotency Key</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#1a2234]">
+                  {transactions.length === 0 ? (
+                    <tr>
+                      <td colSpan={7} className="py-6 text-center text-slate-400">
+                        No transactions match this filter.
+                      </td>
+                    </tr>
+                  ) : (
+                    transactions.map((tx) => (
+                      <tr key={tx._id} className="hover:bg-[#151b28]/60">
+                        <td className="py-2.5 text-slate-400">
+                          {formatDateTime(tx.createdAt)}
+                        </td>
+                        <td className="py-2.5 font-semibold text-white">{tx.symbol}</td>
+                        <td className="py-2.5">
+                          <span
+                            className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${
+                              tx.side === 'BUY'
+                                ? 'bg-emerald-500/15 text-emerald-300'
+                                : 'bg-rose-500/15 text-rose-300'
+                            }`}
+                          >
+                            {tx.side}
+                          </span>
+                        </td>
+                        <td className="tabular-nums py-2.5 text-right text-slate-200">
+                          {formatPrice(tx.price)}
+                        </td>
+                        <td className="tabular-nums py-2.5 text-right text-slate-200">
+                          {tx.quantity}
+                        </td>
+                        <td className="tabular-nums py-2.5 text-right font-semibold text-white">
+                          {formatPrice(tx.totalAmount)}
+                        </td>
+                        <td className="py-2.5 text-right font-mono text-[10px] text-slate-400">
+                          {tx.idempotencyKey}
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+
+            {pagination.totalPages > 1 && (
+              <div className="mt-3 flex items-center justify-end gap-2 text-xs">
+                <button
+                  type="button"
+                  disabled={page <= 1}
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  className="rounded border border-[#253047] px-2.5 py-1 text-slate-300 disabled:opacity-40"
+                >
+                  Prev
+                </button>
+                <span className="text-slate-400">
+                  Page {pagination.page} / {pagination.totalPages}
+                </span>
+                <button
+                  type="button"
+                  disabled={page >= pagination.totalPages}
+                  onClick={() => setPage((p) => p + 1)}
+                  className="rounded border border-[#253047] px-2.5 py-1 text-slate-300 disabled:opacity-40"
+                >
+                  Next
+                </button>
+              </div>
+            )}
+          </section>
+        </>
+      ) : null}
+
+      {/* Top Traders Leaderboard */}
+      <section className="rounded-xl border border-[#1f293d] bg-[#111622] p-4">
+        <div className="mb-3 flex items-center gap-2">
+          <Award className="h-4 w-4 text-amber-400" />
+          <h2 className="text-sm font-semibold text-white">Top Traders Leaderboard</h2>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[520px] text-left text-xs">
+            <thead>
+              <tr className="border-b border-[#1f293d] text-[11px] uppercase text-slate-400">
+                <th className="pb-2">Rank</th>
+                <th className="pb-2">Trader</th>
+                <th className="pb-2 text-right">Net Worth</th>
+                <th className="pb-2 text-right">ROI %</th>
+                <th className="pb-2 text-right">Trades</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#1a2234]">
+              {leaderboard.length === 0 ? (
+                <tr>
+                  <td colSpan={5} className="py-5 text-center text-slate-400">
+                    No traders ranked yet.
+                  </td>
+                </tr>
+              ) : (
+                leaderboard.map((row) => (
+                  <tr key={row.userId} className="hover:bg-[#151b28]/60">
+                    <td className="py-2.5 font-bold text-amber-300">#{row.rank}</td>
+                    <td className="py-2.5 font-medium text-white">{row.name}</td>
+                    <td className="tabular-nums py-2.5 text-right text-slate-200">
+                      {formatMoney(row.totalNetWorth, 'INR')}
+                    </td>
+                    <td className={`tabular-nums py-2.5 text-right font-semibold ${pnlColor(row.roiPercent)}`}>
+                      {formatPercent(row.roiPercent)}
+                    </td>
+                    <td className="tabular-nums py-2.5 text-right text-slate-400">
+                      {row.totalTrades}
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  );
+}
