@@ -12,6 +12,7 @@ const authRoutes = require('./routes/auth.routes');
 const priceRoutes = require('./routes/price.routes');
 const tradeRoutes = require('./routes/trade.routes');
 const portfolioRoutes = require('./routes/portfolio.routes');
+const strategyRoutes = require('./routes/strategy.routes');
 const adminRoutes = require('./routes/admin.routes');
 const {
   notFoundHandler,
@@ -85,6 +86,7 @@ app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1', priceRoutes);
 app.use('/api/v1', tradeRoutes);
 app.use('/api/v1', portfolioRoutes);
+app.use('/api/v1', strategyRoutes);
 app.use('/api/v1/admin', adminRoutes);
 
 // 404 & global error handlers

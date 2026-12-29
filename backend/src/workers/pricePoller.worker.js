@@ -3,6 +3,7 @@ const env = require('../config/env');
 const { getDBStatus } = require('../config/db');
 const { refreshAllPrices } = require('../services/pricing.service');
 const { matchOpenOrdersForTicks } = require('../services/orderMatcher.service');
+const { evaluateActiveStrategiesForTicks } = require('../services/strategy.service');
 
 const logger = pino({
   name: 'price-poller',
@@ -23,6 +24,11 @@ const runPollCycle = async () => {
     const ticks = await refreshAllPrices();
     if (getDBStatus() === 'connected') {
       await matchOpenOrdersForTicks(ticks);
+      try {
+        await evaluateActiveStrategiesForTicks(ticks);
+      } catch (algoErr) {
+        logger.error({ err: algoErr }, 'Active algo strategy evaluation failed');
+      }
     }
   } catch (err) {
     logger.error({ err }, 'Price poll cycle failed');
