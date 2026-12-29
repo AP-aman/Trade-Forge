@@ -185,6 +185,45 @@ const closePostTradeWorker = async () => {
   logger.info('BullMQ post-trade worker closed');
 };
 
+const getPostTradeQueueStats = async () => {
+  if (!postTradeQueue || typeof postTradeQueue.getJobCounts !== 'function') {
+    return {
+      queueName: POST_TRADE_QUEUE_NAME,
+      status: 'inactive',
+      waiting: 0,
+      active: 0,
+      completed: 0,
+      failed: 0,
+    };
+  }
+
+  try {
+    const counts = await postTradeQueue.getJobCounts(
+      'waiting',
+      'active',
+      'completed',
+      'failed'
+    );
+    return {
+      queueName: POST_TRADE_QUEUE_NAME,
+      status: 'ready',
+      waiting: counts.waiting || 0,
+      active: counts.active || 0,
+      completed: counts.completed || 0,
+      failed: counts.failed || 0,
+    };
+  } catch {
+    return {
+      queueName: POST_TRADE_QUEUE_NAME,
+      status: 'unavailable',
+      waiting: 0,
+      active: 0,
+      completed: 0,
+      failed: 0,
+    };
+  }
+};
+
 module.exports = {
   POST_TRADE_QUEUE_NAME,
   NOTIFICATION_KEY_PREFIX,
@@ -193,4 +232,5 @@ module.exports = {
   enqueuePostTradeJob,
   startPostTradeWorker,
   closePostTradeWorker,
+  getPostTradeQueueStats,
 };
