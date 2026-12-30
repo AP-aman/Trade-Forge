@@ -77,7 +77,7 @@ export default function LandingShowcase() {
       <section className="mx-auto max-w-5xl pt-2 text-center">
         <div className="mx-auto inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1 text-xs font-medium text-emerald-300">
           <ShieldCheck className="h-3.5 w-3.5" />
-          Zero Real-Money Risk · MongoDB ACID Ledger · Decimal128 Precision
+          Zero Real-Money Risk · ₹1,00,000 Free Virtual Capital · Live Markets
         </div>
 
         <h1 className="mt-6 text-4xl font-extrabold tracking-tight text-white sm:text-6xl">
@@ -85,9 +85,8 @@ export default function LandingShowcase() {
         </h1>
 
         <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-base">
-          Trade global crypto &amp; equities on live WebSocket price feeds, run
-          quantitative backtests across SMA, EMA, RSI &amp; Bollinger rules, and
-          automate paper execution — starting with{' '}
+          Trade crypto &amp; equities in real time, test strategies on historical
+          charts, and automate your trades — starting with{' '}
           <span className="font-semibold text-white">₹1,00,000</span> virtual
           capital.
         </p>
@@ -148,7 +147,7 @@ export default function LandingShowcase() {
                   BTCUSDT · Live Terminal
                 </span>
                 <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300">
-                  WS LIVE
+                  LIVE
                 </span>
               </div>
               <div className="flex gap-1.5">
@@ -218,8 +217,8 @@ export default function LandingShowcase() {
             </div>
 
             <div className="mt-3 flex items-center justify-between text-[11px] text-slate-400">
-              <span>Order Types: MARKET · LIMIT · STOP_LOSS · TAKE_PROFIT</span>
-              <span className="text-emerald-400">Idempotent ACID</span>
+              <span>Order Types: Market · Limit · Stop-Loss · Take-Profit</span>
+              <span className="text-emerald-400">Instant Execution</span>
             </div>
           </div>
 
@@ -264,22 +263,22 @@ export default function LandingShowcase() {
           <div className="rounded-xl border border-[#1f293d] bg-[#111622] p-5">
             <TrendingUp className="h-5 w-5 text-emerald-400" />
             <h2 className="mt-3 text-sm font-bold text-white">
-              Live WebSocket Feeds
+              Live Market Prices
             </h2>
             <p className="mt-1 text-xs leading-relaxed text-slate-400">
-              Real-time crypto prices &amp; simulated equities protected by Opossum
-              circuit breakers and Redis Pub/Sub.
+              Stream real-time crypto &amp; equity price ticks and interactive
+              candlestick charts without delays.
             </p>
           </div>
 
           <div className="rounded-xl border border-[#1f293d] bg-[#111622] p-5">
             <Layers className="h-5 w-5 text-sky-400" />
             <h2 className="mt-3 text-sm font-bold text-white">
-              ACID Ledger Safety
+              Protected Virtual Wallet
             </h2>
             <p className="mt-1 text-xs leading-relaxed text-slate-400">
-              MongoDB multi-document transactions, Decimal128 precision, and
-              Idempotency-Key double-spend protection.
+              Exact balance tracking, live P&amp;L analytics, and a complete
+              immutable trade passbook.
             </p>
           </div>
 
@@ -289,22 +288,22 @@ export default function LandingShowcase() {
           >
             <LineChart className="h-5 w-5 text-amber-400" />
             <h2 className="mt-3 text-sm font-bold text-white">
-              Quant Backtesting
+              Strategy Backtesting
             </h2>
             <p className="mt-1 text-xs leading-relaxed text-slate-400">
-              Test SMA, EMA, RSI &amp; Bollinger rules across historical candles
-              with equity curves and Sharpe ratios.
+              Test SMA, EMA, RSI &amp; Bollinger rules on past market data with
+              ROI, win rate, and risk reports.
             </p>
           </div>
 
           <div className="rounded-xl border border-[#1f293d] bg-[#111622] p-5">
             <Bot className="h-5 w-5 text-emerald-400" />
             <h2 className="mt-3 text-sm font-bold text-white">
-              1-Click Algo Bots
+              1-Click Auto Trading
             </h2>
             <p className="mt-1 text-xs leading-relaxed text-slate-400">
-              Toggle verified strategies live and let background workers match
-              orders &amp; stream BullMQ trade alerts.
+              Activate verified strategies to automate buy &amp; sell orders
+              with instant execution alerts.
             </p>
           </div>
         </div>
