@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Activity, ShieldCheck } from 'lucide-react';
@@ -9,7 +9,13 @@ import { useAuth } from '@/context/AuthContext';
 export default function AuthForm({ mode = 'login' }) {
   const isRegister = mode === 'register';
   const router = useRouter();
-  const { login, register } = useAuth();
+  const { isAuthenticated, loading, login, register } = useAuth();
+
+  useEffect(() => {
+    if (!loading && isAuthenticated) {
+      router.replace('/');
+    }
+  }, [loading, isAuthenticated, router]);
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -50,6 +56,29 @@ export default function AuthForm({ mode = 'login' }) {
             ? 'Start paper trading immediately with ₹1,00,000 virtual capital.'
             : 'Access your live paper portfolio, algo bots, and trade ledger.'}
         </p>
+
+        <div className="mt-4 grid grid-cols-2 gap-1 rounded-lg bg-[#0b0e14] p-1 text-xs font-semibold">
+          <Link
+            href="/login"
+            className={`rounded-md py-1.5 transition ${
+              !isRegister
+                ? 'bg-[#1a2234] text-white'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            Login
+          </Link>
+          <Link
+            href="/register"
+            className={`rounded-md py-1.5 transition ${
+              isRegister
+                ? 'bg-[#1a2234] text-white'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            Sign up
+          </Link>
+        </div>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">

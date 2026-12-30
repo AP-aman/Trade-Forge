@@ -1,12 +1,14 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { RefreshCw, RotateCcw, Search, ShieldAlert, ShieldCheck } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { adminApi } from '@/lib/api';
 import { formatMoney } from '@/lib/format';
 
 export default function AdminPage() {
+  const router = useRouter();
   const { isAuthenticated, isAdmin, loading: authLoading } = useAuth();
   const [stats, setStats] = useState(null);
   const [users, setUsers] = useState([]);
@@ -33,10 +35,18 @@ export default function AdminPage() {
   }, [isAuthenticated, isAdmin, search]);
 
   useEffect(() => {
+    if (!authLoading && !isAuthenticated) {
+      router.replace('/login');
+      return;
+    }
     if (!authLoading && isAuthenticated && isAdmin) {
       loadAdminData();
     }
-  }, [authLoading, isAuthenticated, isAdmin, loadAdminData]);
+  }, [authLoading, isAuthenticated, isAdmin, loadAdminData, router]);
+
+  if (authLoading || !isAuthenticated) {
+    return null;
+  }
 
   const handleResetWallet = async (targetUser) => {
     setResettingId(targetUser._id);

@@ -19,19 +19,25 @@ export default function Navbar() {
   const router = useRouter();
   const { user, wallet, isAuthenticated, isAdmin, loading, logout } = useAuth();
 
-  const navItems = [
+  const workspaceItems = [
     { href: '/', label: 'Terminal', icon: CandlestickChart },
     { href: '/portfolio', label: 'Portfolio', icon: Briefcase },
     { href: '/strategies', label: 'Algo Studio', icon: Bot },
   ];
 
   if (isAdmin) {
-    navItems.push({ href: '/admin', label: 'Admin', icon: ShieldCheck });
+    workspaceItems.push({ href: '/admin', label: 'Admin', icon: ShieldCheck });
   }
+
+  const publicLinks = [
+    { href: '/#markets', label: 'Markets' },
+    { href: '/#features', label: 'Features' },
+    { href: '/#algo-quant', label: 'Quant Engine' },
+  ];
 
   const handleLogout = async () => {
     await logout();
-    router.push('/login');
+    router.push('/');
   };
 
   return (
@@ -52,31 +58,45 @@ export default function Navbar() {
             </div>
           </Link>
 
-          <nav className="flex items-center gap-1">
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              const active = pathname === item.href;
-              return (
+          {!loading && isAuthenticated ? (
+            <nav className="flex items-center gap-1">
+              {workspaceItems.map((item) => {
+                const Icon = item.icon;
+                const active = pathname === item.href;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition ${
+                      active
+                        ? 'bg-[#1a2234] text-white ring-1 ring-[#2b3954]'
+                        : 'text-slate-400 hover:bg-[#151b28] hover:text-slate-200'
+                    }`}
+                  >
+                    <Icon className="h-4 w-4" />
+                    <span>{item.label}</span>
+                  </Link>
+                );
+              })}
+            </nav>
+          ) : !loading ? (
+            <nav className="hidden items-center gap-5 sm:flex">
+              {publicLinks.map((item) => (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition ${
-                    active
-                      ? 'bg-[#1a2234] text-white ring-1 ring-[#2b3954]'
-                      : 'text-slate-400 hover:bg-[#151b28] hover:text-slate-200'
-                  }`}
+                  className="text-xs font-medium text-slate-300 transition hover:text-white"
                 >
-                  <Icon className="h-4 w-4" />
-                  <span>{item.label}</span>
+                  {item.label}
                 </Link>
-              );
-            })}
-          </nav>
+              ))}
+            </nav>
+          ) : null}
         </div>
 
         <div className="flex items-center gap-3">
           {loading ? (
-            <div className="h-8 w-36 animate-pulse rounded-lg bg-[#151b28]" />
+            <div className="h-8 w-32 animate-pulse rounded-lg bg-[#151b28]" />
           ) : isAuthenticated ? (
             <>
               <Link
@@ -109,18 +129,18 @@ export default function Navbar() {
               </button>
             </>
           ) : (
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2.5">
               <Link
                 href="/login"
-                className="rounded-lg border border-[#253047] bg-[#151b28] px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-slate-500"
+                className="rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:text-white"
               >
                 Login
               </Link>
               <Link
                 href="/register"
-                className="rounded-lg bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-slate-950 transition hover:bg-emerald-400"
+                className="rounded-full bg-emerald-500 px-4 py-1.5 text-xs font-bold text-slate-950 transition hover:bg-emerald-400"
               >
-                Start Paper Trading
+                Sign up for free
               </Link>
             </div>
           )}
