@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 const LOGICAL_W = 1160;
 const LOGICAL_H = 210;
@@ -137,7 +137,6 @@ function createParticles(reducedMotion) {
 export default function ParticleBrandWatermark() {
   const containerRef = useRef(null);
   const canvasRef = useRef(null);
-  const [hovered, setHovered] = useState(false);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -328,14 +327,12 @@ export default function ParticleBrandWatermark() {
       pointer.x = next.x;
       pointer.y = next.y;
       pointer.active = true;
-      setHovered(true);
     };
 
     const handlePointerLeave = () => {
       pointer.active = false;
       pointer.vx = 0;
       pointer.vy = 0;
-      setHovered(false);
     };
 
     const handleClick = (e) => {
@@ -401,7 +398,7 @@ export default function ParticleBrandWatermark() {
   return (
     <div
       ref={containerRef}
-      className="group relative my-10 w-full cursor-crosshair select-none overflow-hidden rounded-2xl border border-transparent py-2 transition-colors duration-300 hover:border-[#5ef316]/15 sm:my-12"
+      className="relative my-10 w-full select-none overflow-hidden py-2 sm:my-12"
     >
       <span className="sr-only">TradeForge</span>
       <canvas
@@ -409,13 +406,6 @@ export default function ParticleBrandWatermark() {
         aria-hidden="true"
         className="block aspect-[1160/210] w-full"
       />
-      <div
-        className={`pointer-events-none absolute bottom-2 right-3 rounded-full border border-[#2a2c30] bg-[#0b0c0e]/85 px-2.5 py-0.5 font-mono text-[10px] tracking-wide transition-opacity duration-300 ${
-          hovered ? 'text-[#5ef316] opacity-90' : 'text-slate-500 opacity-50'
-        }`}
-      >
-        Move cursor or click to scatter particles
-      </div>
     </div>
   );
 }
