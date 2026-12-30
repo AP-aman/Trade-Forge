@@ -129,7 +129,7 @@ export default function OrderTicket({
         </div>
         <span className="inline-flex items-center gap-1 rounded bg-[#182133] px-2 py-0.5 text-[10px] font-medium text-emerald-300">
           <ShieldCheck className="h-3 w-3" />
-          ACID + Idempotent
+          Protected Order
         </span>
       </div>
 
@@ -278,7 +278,7 @@ export default function OrderTicket({
                 : 'bg-rose-500 text-white hover:bg-rose-400'
             }`}
           >
-            {submitting ? 'Executing ACID Trade...' : `${side} ${symbol}`}
+            {submitting ? 'Placing Order...' : `${side} ${symbol}`}
           </button>
         ) : (
           <Link

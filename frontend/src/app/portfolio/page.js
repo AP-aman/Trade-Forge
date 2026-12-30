@@ -82,9 +82,9 @@ export default function PortfolioPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-white">Portfolio & Ledger</h1>
+          <h1 className="text-xl font-bold text-white">Portfolio &amp; Holdings</h1>
           <p className="text-xs text-slate-400">
-            Real-time Decimal128 valuation, holdings, immutable trade passbook & rankings
+            Live portfolio valuation, holdings, trade history &amp; rankings
           </p>
         </div>
         <button
@@ -217,10 +217,10 @@ export default function PortfolioPage() {
             <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="text-sm font-semibold text-white">
-                  Immutable Transaction Passbook ({pagination.total})
+                  Transaction History ({pagination.total})
                 </h2>
                 <p className="text-[11px] text-slate-400">
-                  Append-only financial audit ledger
+                  Complete record of all executed buy &amp; sell orders
                 </p>
               </div>
               <div className="flex items-center gap-2">
@@ -263,7 +263,7 @@ export default function PortfolioPage() {
                     <th className="pb-2 text-right">Price</th>
                     <th className="pb-2 text-right">Qty</th>
                     <th className="pb-2 text-right">Total Amount</th>
-                    <th className="pb-2 text-right">Idempotency Key</th>
+                    <th className="pb-2 text-right">Reference ID</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#1a2234]">

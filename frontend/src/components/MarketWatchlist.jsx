@@ -21,13 +21,13 @@ export default function MarketWatchlist({
       <div className="flex items-center justify-between border-b border-[#1f293d] px-4 py-3">
         <div>
           <h2 className="text-sm font-semibold text-white">Market Watch</h2>
-          <p className="text-[11px] text-slate-400">Real-time Redis Pub/Sub feed</p>
+          <p className="text-[11px] text-slate-400">Live market price stream</p>
         </div>
         <span
           className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase ring-1 ${statusStyles}`}
         >
           <Radio className="h-3 w-3" />
-          {wsStatus === 'connected' ? 'WS Live' : wsStatus}
+          {wsStatus === 'connected' ? 'Live' : wsStatus}
         </span>
       </div>
 
