@@ -18,7 +18,7 @@ export default function MarketWatchlist({
 
   return (
     <section className="tf-card flex flex-col overflow-hidden">
-      <div className="flex items-center justify-between border-b border-[#1d2532] px-4 py-3">
+      <div className="flex items-center justify-between border-b border-[#232528] px-4 py-3">
         <div>
           <h2 className="text-sm font-semibold text-white">Market Watch</h2>
           <p className="text-[11px] text-slate-400">Live market price stream</p>
@@ -31,7 +31,7 @@ export default function MarketWatchlist({
         </span>
       </div>
 
-      <div className="divide-y divide-[#18202c]">
+      <div className="divide-y divide-[#202226]">
         {prices.length === 0 ? (
           <div className="px-4 py-8 text-center text-xs text-slate-400">
             Connecting to market feed...
@@ -50,7 +50,7 @@ export default function MarketWatchlist({
                 className={`flex w-full items-center justify-between px-4 py-3 text-left transition ${
                   active
                     ? 'bg-emerald-500/10 ring-1 ring-inset ring-emerald-500/35'
-                    : 'hover:bg-[#161b23]'
+                    : 'hover:bg-[#181a1d]'
                 }`}
               >
                 <div>
@@ -61,7 +61,7 @@ export default function MarketWatchlist({
                     <span
                       className={`rounded px-1.5 py-0.5 text-[9px] font-semibold uppercase ${
                         tick.isSimulated
-                          ? 'bg-[#1c232e] text-slate-300'
+                          ? 'bg-[#202226] text-slate-300'
                           : 'bg-emerald-500/15 text-emerald-300'
                       }`}
                     >

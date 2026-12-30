@@ -12,7 +12,7 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en" className="dark">
-      <body className="min-h-screen bg-[#070a0e] text-slate-100 antialiased">
+      <body className="min-h-screen bg-[#08090a] text-slate-100 antialiased">
         <AuthProvider>
           <div className="flex min-h-screen flex-col">
             <Navbar />

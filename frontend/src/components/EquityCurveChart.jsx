@@ -26,23 +26,23 @@ export default function EquityCurveChart({ equityCurve = [] }) {
 
     const chart = createChart(container, {
       layout: {
-        background: { type: ColorType.Solid, color: '#0b0f14' },
-        textColor: '#94a3b8',
+        background: { type: ColorType.Solid, color: '#0b0c0d' },
+        textColor: '#9ca3af',
       },
       grid: {
-        vertLines: { color: '#171f2b' },
-        horzLines: { color: '#171f2b' },
+        vertLines: { color: '#1a1c1f' },
+        horzLines: { color: '#1a1c1f' },
       },
-      rightPriceScale: { borderColor: '#222c3c' },
-      timeScale: { borderColor: '#222c3c', timeVisible: true },
+      rightPriceScale: { borderColor: '#26282b' },
+      timeScale: { borderColor: '#26282b', timeVisible: true },
       width: container.clientWidth,
       height: 260,
     });
 
     const areaSeries = chart.addSeries(AreaSeries, {
-      lineColor: '#10b981',
-      topColor: 'rgba(16, 185, 129, 0.35)',
-      bottomColor: 'rgba(16, 185, 129, 0.02)',
+      lineColor: '#5ef316',
+      topColor: 'rgba(94, 243, 22, 0.32)',
+      bottomColor: 'rgba(94, 243, 22, 0.02)',
       lineWidth: 2,
     });
 
@@ -76,7 +76,7 @@ export default function EquityCurveChart({ equityCurve = [] }) {
   return (
     <div
       ref={containerRef}
-      className="h-[260px] w-full overflow-hidden rounded-xl border border-[#222c3c] bg-[#0b0f14]"
+      className="h-[260px] w-full overflow-hidden rounded-xl border border-[#26282b] bg-[#0b0c0d]"
     />
   );
 }

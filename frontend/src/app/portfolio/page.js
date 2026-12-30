@@ -90,7 +90,7 @@ export default function PortfolioPage() {
         <button
           type="button"
           onClick={loadData}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-[#253042] bg-[#161b23] px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:border-emerald-500/40"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-[#2a2c30] bg-[#181a1d] px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:border-emerald-500/40"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
           Refresh
@@ -160,7 +160,7 @@ export default function PortfolioPage() {
             <div className="overflow-x-auto">
               <table className="w-full min-w-[680px] text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[#1d2532] text-[11px] uppercase text-slate-400">
+                  <tr className="border-b border-[#242629] text-[11px] uppercase text-slate-400">
                     <th className="pb-2">Asset</th>
                     <th className="pb-2 text-right">Qty</th>
                     <th className="pb-2 text-right">Avg Buy</th>
@@ -170,7 +170,7 @@ export default function PortfolioPage() {
                     <th className="pb-2 text-right">Allocation</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#18202c]">
+                <tbody className="divide-y divide-[#202226]">
                   {portfolio.holdings.length === 0 ? (
                     <tr>
                       <td colSpan={7} className="py-6 text-center text-slate-400">
@@ -179,7 +179,7 @@ export default function PortfolioPage() {
                     </tr>
                   ) : (
                     portfolio.holdings.map((h) => (
-                      <tr key={h.symbol} className="hover:bg-[#161b23]/70">
+                      <tr key={h.symbol} className="hover:bg-[#181a1d]/70">
                         <td className="py-2.5">
                           <span className="font-semibold text-white">{h.symbol}</span>
                           <span className="ml-2 text-[11px] text-slate-400">{h.name}</span>
@@ -230,7 +230,7 @@ export default function PortfolioPage() {
                     setPage(1);
                     setSymbolFilter(e.target.value);
                   }}
-                  className="rounded-xl border border-[#253042] bg-[#161b23] px-2.5 py-1.5 text-xs text-slate-200 outline-none focus:border-emerald-500"
+                  className="rounded-xl border border-[#2a2c30] bg-[#181a1d] px-2.5 py-1.5 text-xs text-slate-200 outline-none focus:border-emerald-500"
                 >
                   {SYMBOLS.map((s) => (
                     <option key={s || 'all'} value={s}>
@@ -244,7 +244,7 @@ export default function PortfolioPage() {
                     setPage(1);
                     setSideFilter(e.target.value);
                   }}
-                  className="rounded-xl border border-[#253042] bg-[#161b23] px-2.5 py-1.5 text-xs text-slate-200 outline-none focus:border-emerald-500"
+                  className="rounded-xl border border-[#2a2c30] bg-[#181a1d] px-2.5 py-1.5 text-xs text-slate-200 outline-none focus:border-emerald-500"
                 >
                   <option value="">All Sides</option>
                   <option value="BUY">BUY</option>
@@ -256,7 +256,7 @@ export default function PortfolioPage() {
             <div className="overflow-x-auto">
               <table className="w-full min-w-[640px] text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[#1d2532] text-[11px] uppercase text-slate-400">
+                  <tr className="border-b border-[#242629] text-[11px] uppercase text-slate-400">
                     <th className="pb-2">Timestamp</th>
                     <th className="pb-2">Symbol</th>
                     <th className="pb-2">Side</th>
@@ -266,7 +266,7 @@ export default function PortfolioPage() {
                     <th className="pb-2 text-right">Reference ID</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#18202c]">
+                <tbody className="divide-y divide-[#202226]">
                   {transactions.length === 0 ? (
                     <tr>
                       <td colSpan={7} className="py-6 text-center text-slate-400">
@@ -275,7 +275,7 @@ export default function PortfolioPage() {
                     </tr>
                   ) : (
                     transactions.map((tx) => (
-                      <tr key={tx._id} className="hover:bg-[#161b23]/70">
+                      <tr key={tx._id} className="hover:bg-[#181a1d]/70">
                         <td className="py-2.5 text-slate-400">
                           {formatDateTime(tx.createdAt)}
                         </td>
@@ -316,7 +316,7 @@ export default function PortfolioPage() {
                   type="button"
                   disabled={page <= 1}
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="rounded border border-[#253047] px-2.5 py-1 text-slate-300 disabled:opacity-40"
+                  className="rounded border border-[#2a2c30] px-2.5 py-1 text-slate-300 disabled:opacity-40"
                 >
                   Prev
                 </button>
@@ -327,7 +327,7 @@ export default function PortfolioPage() {
                   type="button"
                   disabled={page >= pagination.totalPages}
                   onClick={() => setPage((p) => p + 1)}
-                  className="rounded border border-[#253047] px-2.5 py-1 text-slate-300 disabled:opacity-40"
+                  className="rounded border border-[#2a2c30] px-2.5 py-1 text-slate-300 disabled:opacity-40"
                 >
                   Next
                 </button>
@@ -346,7 +346,7 @@ export default function PortfolioPage() {
         <div className="overflow-x-auto">
           <table className="w-full min-w-[520px] text-left text-xs">
             <thead>
-              <tr className="border-b border-[#1f293d] text-[11px] uppercase text-slate-400">
+              <tr className="border-b border-[#242629] text-[11px] uppercase text-slate-400">
                 <th className="pb-2">Rank</th>
                 <th className="pb-2">Trader</th>
                 <th className="pb-2 text-right">Net Worth</th>
@@ -354,7 +354,7 @@ export default function PortfolioPage() {
                 <th className="pb-2 text-right">Trades</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#1a2234]">
+            <tbody className="divide-y divide-[#202226]">
               {leaderboard.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="py-5 text-center text-slate-400">
@@ -363,7 +363,7 @@ export default function PortfolioPage() {
                 </tr>
               ) : (
                 leaderboard.map((row) => (
-                  <tr key={row.userId} className="hover:bg-[#161b23]/70">
+                  <tr key={row.userId} className="hover:bg-[#181a1d]/70">
                     <td className="py-2.5 font-bold text-amber-300">#{row.rank}</td>
                     <td className="py-2.5 font-medium text-white">{row.name}</td>
                     <td className="tabular-nums py-2.5 text-right text-slate-200">

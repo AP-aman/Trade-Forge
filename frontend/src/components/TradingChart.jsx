@@ -41,21 +41,21 @@ export default function TradingChart({ candles = [], livePrice = null }) {
 
     const chart = createChart(container, {
       layout: {
-        background: { type: ColorType.Solid, color: '#0b0f14' },
-        textColor: '#94a3b8',
+        background: { type: ColorType.Solid, color: '#0b0c0d' },
+        textColor: '#9ca3af',
       },
       grid: {
-        vertLines: { color: '#171f2b' },
-        horzLines: { color: '#171f2b' },
+        vertLines: { color: '#1a1c1f' },
+        horzLines: { color: '#1a1c1f' },
       },
       crosshair: {
         mode: CrosshairMode.Normal,
       },
       rightPriceScale: {
-        borderColor: '#222c3c',
+        borderColor: '#26282b',
       },
       timeScale: {
-        borderColor: '#222c3c',
+        borderColor: '#26282b',
         timeVisible: true,
         secondsVisible: false,
       },
@@ -64,10 +64,10 @@ export default function TradingChart({ candles = [], livePrice = null }) {
     });
 
     const candleSeries = chart.addSeries(CandlestickSeries, {
-      upColor: '#10b981',
+      upColor: '#5ef316',
       downColor: '#f43f5e',
       borderVisible: false,
-      wickUpColor: '#10b981',
+      wickUpColor: '#5ef316',
       wickDownColor: '#f43f5e',
     });
 
@@ -120,7 +120,7 @@ export default function TradingChart({ candles = [], livePrice = null }) {
   return (
     <div
       ref={containerRef}
-      className="h-[410px] w-full overflow-hidden rounded-xl border border-[#222c3c] bg-[#0b0f14]"
+      className="h-[410px] w-full overflow-hidden rounded-xl border border-[#26282b] bg-[#0b0c0d]"
     />
   );
 }

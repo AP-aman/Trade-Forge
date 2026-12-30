@@ -134,7 +134,7 @@ export default function OrderTicket({
       </div>
 
       {/* Side Selector */}
-      <div className="mb-3 grid grid-cols-2 gap-1 rounded-xl border border-[#1d2532] bg-[#080b10] p-1">
+      <div className="mb-3 grid grid-cols-2 gap-1 rounded-xl border border-[#242629] bg-[#0a0b0c] p-1">
         <button
           type="button"
           onClick={() => {
@@ -143,7 +143,7 @@ export default function OrderTicket({
           }}
           className={`rounded-lg py-2 text-xs font-bold tracking-wide transition ${
             side === 'BUY'
-              ? 'bg-gradient-to-r from-[#0fa958] to-[#1cc96e] text-white shadow'
+              ? 'bg-gradient-to-r from-[#52e30e] to-[#74ff33] text-[#08090a] shadow'
               : 'text-slate-400 hover:text-white'
           }`}
         >
@@ -178,7 +178,7 @@ export default function OrderTicket({
             className={`rounded-lg border px-2 py-1.5 text-[10px] font-semibold transition ${
               orderType === type
                 ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-300'
-                : 'border-[#222c3c] bg-[#161b23] text-slate-400 hover:text-slate-200'
+                : 'border-[#26282b] bg-[#181a1d] text-slate-400 hover:text-slate-200'
             }`}
           >
             {type.replace('_', ' ')}
@@ -199,7 +199,7 @@ export default function OrderTicket({
               onChange={(e) => setTargetPrice(e.target.value)}
               placeholder={livePriceStr}
               required
-              className="tabular-nums w-full rounded-xl border border-[#253042] bg-[#161b23] px-3 py-2 text-sm text-white outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+              className="tabular-nums w-full rounded-xl border border-[#2a2c30] bg-[#181a1d] px-3 py-2 text-sm text-white outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
             />
           </div>
         )}
@@ -220,7 +220,7 @@ export default function OrderTicket({
             onChange={(e) => setQuantity(e.target.value)}
             placeholder="0.1"
             required
-            className="tabular-nums w-full rounded-xl border border-[#253042] bg-[#161b23] px-3 py-2 text-sm text-white outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+            className="tabular-nums w-full rounded-xl border border-[#2a2c30] bg-[#181a1d] px-3 py-2 text-sm text-white outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
           />
 
           <div className="mt-2 grid grid-cols-3 gap-1.5">
@@ -230,7 +230,7 @@ export default function OrderTicket({
                 type="button"
                 onClick={() => applyPercentageSize(pct)}
                 disabled={!isAuthenticated}
-                className="rounded-lg border border-[#253042] bg-[#161b23] py-1 text-[11px] font-medium text-slate-300 transition hover:border-emerald-500/40 disabled:opacity-40"
+                className="rounded-lg border border-[#2a2c30] bg-[#181a1d] py-1 text-[11px] font-medium text-slate-300 transition hover:border-emerald-500/40 disabled:opacity-40"
               >
                 {pct}%
               </button>
@@ -238,7 +238,7 @@ export default function OrderTicket({
           </div>
         </div>
 
-        <div className="rounded-xl border border-[#1d2532] bg-[#0b0f14] px-3 py-2.5 text-xs">
+        <div className="rounded-xl border border-[#242629] bg-[#0b0c0e] px-3 py-2.5 text-xs">
           <div className="flex items-center justify-between">
             <span className="text-slate-400">Execution Mode</span>
             <span className="font-medium text-slate-200">

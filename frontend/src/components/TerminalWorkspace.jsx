@@ -152,7 +152,7 @@ export default function TerminalWorkspace() {
               </div>
             </div>
 
-            <div className="flex items-center gap-1 rounded-xl border border-[#1d2532] bg-[#080b10] p-1">
+            <div className="flex items-center gap-1 rounded-xl border border-[#242629] bg-[#0a0b0c] p-1">
               {INTERVALS.map((tf) => (
                 <button
                   key={tf}
@@ -160,7 +160,7 @@ export default function TerminalWorkspace() {
                   onClick={() => setInterval(tf)}
                   className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
                     interval === tf
-                      ? 'bg-[#161c25] text-emerald-400 ring-1 ring-emerald-500/30'
+                      ? 'bg-[#1d1f23] text-emerald-400 ring-1 ring-emerald-500/30'
                       : 'text-slate-400 hover:text-slate-200'
                   }`}
                 >
@@ -196,14 +196,14 @@ export default function TerminalWorkspace() {
 
       {/* Bottom Orders & Notifications Dock */}
       <section className="tf-card overflow-hidden">
-        <div className="flex items-center justify-between border-b border-[#1d2532] px-4 py-2.5">
+        <div className="flex items-center justify-between border-b border-[#242629] px-4 py-2.5">
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => setActiveTab('open')}
               className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
                 activeTab === 'open'
-                  ? 'bg-[#161c25] text-emerald-400 ring-1 ring-emerald-500/30'
+                  ? 'bg-[#1d1f23] text-emerald-400 ring-1 ring-emerald-500/30'
                   : 'text-slate-400 hover:text-slate-200'
               }`}
             >
@@ -215,7 +215,7 @@ export default function TerminalWorkspace() {
               onClick={() => setActiveTab('history')}
               className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
                 activeTab === 'history'
-                  ? 'bg-[#161c25] text-emerald-400 ring-1 ring-emerald-500/30'
+                  ? 'bg-[#1d1f23] text-emerald-400 ring-1 ring-emerald-500/30'
                   : 'text-slate-400 hover:text-slate-200'
               }`}
             >
@@ -227,7 +227,7 @@ export default function TerminalWorkspace() {
               onClick={() => setActiveTab('alerts')}
               className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
                 activeTab === 'alerts'
-                  ? 'bg-[#161c25] text-emerald-400 ring-1 ring-emerald-500/30'
+                  ? 'bg-[#1d1f23] text-emerald-400 ring-1 ring-emerald-500/30'
                   : 'text-slate-400 hover:text-slate-200'
               }`}
             >
@@ -248,7 +248,7 @@ export default function TerminalWorkspace() {
                 {notifications.map((n, i) => (
                   <div
                     key={`${n.orderId}-${i}`}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#222c3c] bg-[#0b0f14] px-3 py-2 text-xs"
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#26282b] bg-[#0b0c0e] px-3 py-2 text-xs"
                   >
                     <span className="font-medium text-emerald-300">
                       {n.message}
@@ -263,7 +263,7 @@ export default function TerminalWorkspace() {
           ) : (
             <table className="w-full min-w-[640px] text-left text-xs">
               <thead>
-                <tr className="border-b border-[#1d2532] text-[11px] uppercase text-slate-400">
+                <tr className="border-b border-[#242629] text-[11px] uppercase text-slate-400">
                   <th className="pb-2 font-medium">Time</th>
                   <th className="pb-2 font-medium">Symbol</th>
                   <th className="pb-2 font-medium">Side</th>
@@ -276,7 +276,7 @@ export default function TerminalWorkspace() {
                   )}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#18202c]">
+              <tbody className="divide-y divide-[#202226]">
                 {(activeTab === 'open' ? openOrders : orders).length === 0 ? (
                   <tr>
                     <td
@@ -288,7 +288,7 @@ export default function TerminalWorkspace() {
                   </tr>
                 ) : (
                   (activeTab === 'open' ? openOrders : orders).map((order) => (
-                    <tr key={order._id} className="hover:bg-[#161b23]/70">
+                    <tr key={order._id} className="hover:bg-[#181a1d]/70">
                       <td className="py-2.5 text-slate-400">
                         {formatDateTime(order.createdAt)}
                       </td>
