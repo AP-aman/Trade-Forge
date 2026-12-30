@@ -15,7 +15,8 @@ const OAUTH_ERROR_MESSAGES = {
   not_configured:
     'Google Sign-In needs GOOGLE_CLIENT_ID & GOOGLE_CLIENT_SECRET in backend/.env.',
   cancelled: 'Google Sign-In was cancelled.',
-  invalid_state: 'Session check expired. Please try Google Sign-In again.',
+  invalid_state:
+    'Google Sign-In session expired or crossed browser windows. Please click "Continue with Google" again right here in this browser.',
   auth_failed: 'Could not complete Google Sign-In. Please try again.',
 };
 
@@ -43,7 +44,7 @@ const GoogleIcon = () => (
 export default function AuthForm({ mode = 'login' }) {
   const isRegister = mode === 'register';
   const router = useRouter();
-  const { isAuthenticated, loading, login, register } = useAuth();
+  const { user, isAuthenticated, loading, login, register, logout } = useAuth();
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -58,24 +59,31 @@ export default function AuthForm({ mode = 'login' }) {
   });
   const [submitted, setSubmitted] = useState(false);
   const [serverError, setServerError] = useState(null);
+  const [oauthErrorCode, setOauthErrorCode] = useState(null);
   const [submitting, setSubmitting] = useState(false);
-
-  useEffect(() => {
-    if (!loading && isAuthenticated) {
-      router.replace('/');
-    }
-  }, [loading, isAuthenticated, router]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const params = new URLSearchParams(window.location.search);
     const oauthErr = params.get('oauthError');
     if (oauthErr) {
+      setOauthErrorCode(oauthErr);
       setServerError(
         OAUTH_ERROR_MESSAGES[oauthErr] || 'Authentication error occurred.'
       );
     }
   }, []);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('oauthError')) return;
+    }
+    if (oauthErrorCode) return;
+    if (!loading && isAuthenticated) {
+      router.replace('/');
+    }
+  }, [loading, isAuthenticated, oauthErrorCode, router]);
 
   const validateField = (field, value) => {
     if (field === 'name' && isRegister) {
@@ -304,7 +312,33 @@ export default function AuthForm({ mode = 'login' }) {
 
             {serverError && (
               <div className="rounded-xl border border-[#ef5350]/40 bg-[#ef5350]/10 px-3.5 py-2.5 text-xs text-[#ef5350]">
-                {serverError}
+                <p>{serverError}</p>
+                {oauthErrorCode && isAuthenticated && user?.email && (
+                  <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-[#ef5350]/25 pt-2 text-[11px] text-slate-300">
+                    <span>
+                      Active session: <strong className="text-white">{user.email}</strong>{' '}
+                      ({user.role}). Retrying Google Sign-In above will switch accounts.
+                    </span>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        await logout();
+                        setServerError(null);
+                        setOauthErrorCode(null);
+                        if (typeof window !== 'undefined') {
+                          window.history.replaceState(
+                            null,
+                            '',
+                            window.location.pathname
+                          );
+                        }
+                      }}
+                      className="font-semibold text-emerald-400 hover:text-emerald-300"
+                    >
+                      Logout first
+                    </button>
+                  </div>
+                )}
               </div>
             )}
 

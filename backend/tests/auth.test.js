@@ -278,6 +278,7 @@ describe('Auth & Virtual Wallet API (/api/v1/auth)', () => {
         .set('Cookie', cookie);
 
       expect(meRes.status).toBe(200);
+      expect(meRes.headers['cache-control']).toBe('no-store');
       expect(meRes.body.success).toBe(true);
       expect(meRes.body.data.user.email).toBe('aman@example.com');
       expect(meRes.body.data.wallet.balance).toBe('100000');
@@ -312,6 +313,20 @@ describe('Auth & Virtual Wallet API (/api/v1/auth)', () => {
       const res = await request(app).get('/api/v1/auth/google');
       expect(res.status).toBe(302);
       expect(res.headers.location).toContain('/login?oauthError=not_configured');
+    });
+
+    test('rejects callback when CSRF state cookie is missing (cross-browser handoff)', async () => {
+      process.env.GOOGLE_CLIENT_ID = 'test-google-client-id';
+      process.env.GOOGLE_CLIENT_SECRET = 'test-google-client-secret';
+
+      const res = await request(app).get(
+        '/api/v1/auth/google/callback?code=fake-code&state=missing-cookie-state'
+      );
+
+      expect(res.status).toBe(302);
+      expect(res.headers.location).toContain('/login?oauthError=invalid_state');
+      const cookies = res.headers['set-cookie'] || [];
+      expect(cookies.some((c) => c.startsWith(`${AUTH_COOKIE_NAME}=`) && !c.includes(`${AUTH_COOKIE_NAME}=;`))).toBe(false);
     });
 
     test('rejects callback when CSRF state cookie mismatches query state', async () => {
@@ -382,7 +397,15 @@ describe('Auth & Virtual Wallet API (/api/v1/auth)', () => {
       expect(cbRes.status).toBe(302);
       expect(cbRes.headers.location).toBe('http://localhost:3000/');
       const cookies = cbRes.headers['set-cookie'] || [];
-      expect(cookies.some((c) => c.includes(`${AUTH_COOKIE_NAME}=`) && c.includes('HttpOnly'))).toBe(true);
+      const authCookie = cookies.find(
+        (c) => c.includes(`${AUTH_COOKIE_NAME}=`) && c.includes('HttpOnly')
+      );
+      expect(authCookie).toBeTruthy();
+      const rawJwt = authCookie.split(';')[0].split('=')[1];
+      const payload = JSON.parse(
+        Buffer.from(rawJwt.split('.')[1], 'base64url').toString('utf8')
+      );
+      expect(payload.role).toBe('user');
     });
 
     test('gives clear message when Google-only account tries password login', async () => {

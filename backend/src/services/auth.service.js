@@ -145,11 +145,13 @@ const getCurrentUserProfile = async (userId) => {
 
 const getGoogleConfig = () => ({
   clientId:
-    env.GOOGLE_CLIENT_ID ||
-    (env.NODE_ENV === 'test' ? process.env.GOOGLE_CLIENT_ID || '' : ''),
+    env.NODE_ENV === 'test'
+      ? process.env.GOOGLE_CLIENT_ID || ''
+      : env.GOOGLE_CLIENT_ID,
   clientSecret:
-    env.GOOGLE_CLIENT_SECRET ||
-    (env.NODE_ENV === 'test' ? process.env.GOOGLE_CLIENT_SECRET || '' : ''),
+    env.NODE_ENV === 'test'
+      ? process.env.GOOGLE_CLIENT_SECRET || ''
+      : env.GOOGLE_CLIENT_SECRET,
   callbackUrl: env.GOOGLE_CALLBACK_URL,
 });
 
