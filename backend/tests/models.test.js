@@ -41,6 +41,25 @@ describe('TradeForge Mongoose Models (Decimal128 & Day-1 Indexes)', () => {
         expect.arrayContaining([[{ email: 1 }, { unique: true }]])
       );
     });
+
+    test('allows Google OAuth users without passwordHash while requiring passwordHash for local users', async () => {
+      const googleUser = new User({
+        name: 'OAuth Trader',
+        email: 'oauth@example.com',
+        authProvider: 'google',
+        googleId: 'sub-12345',
+      });
+      await expect(googleUser.validate()).resolves.toBeUndefined();
+
+      const localWithoutPassword = new User({
+        name: 'Local Trader',
+        email: 'local@example.com',
+        authProvider: 'local',
+      });
+      await expect(localWithoutPassword.validate()).rejects.toThrow(
+        /Password hash is required/
+      );
+    });
   });
 
   describe('Wallet', () => {

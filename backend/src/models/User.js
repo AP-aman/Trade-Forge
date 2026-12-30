@@ -20,8 +20,22 @@ const userSchema = new mongoose.Schema(
     },
     passwordHash: {
       type: String,
-      required: [true, 'Password hash is required'],
+      required: [
+        function () {
+          return (this.authProvider || 'local') === 'local';
+        },
+        'Password hash is required',
+      ],
       select: false,
+    },
+    authProvider: {
+      type: String,
+      enum: ['local', 'google'],
+      default: 'local',
+    },
+    googleId: {
+      type: String,
+      trim: true,
     },
     role: {
       type: String,
@@ -34,8 +48,9 @@ const userSchema = new mongoose.Schema(
   }
 );
 
-// Day-1 mandatory unique index on email
+// Day-1 mandatory unique index on email + sparse unique Google subject ID
 userSchema.index({ email: 1 }, { unique: true });
+userSchema.index({ googleId: 1 }, { unique: true, sparse: true });
 
 // Defense-in-depth: never leak passwordHash or __v in serialized responses
 const sanitize = (doc, ret) => {

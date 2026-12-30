@@ -63,6 +63,14 @@ const envSchema = z.object({
     })
     .min(32, 'JWT_SECRET must be at least 32 characters long'),
   JWT_EXPIRES_IN: z.string().min(1).default('7d'),
+  GOOGLE_CLIENT_ID: z.string().optional().default(''),
+  GOOGLE_CLIENT_SECRET: z.string().optional().default(''),
+  GOOGLE_CALLBACK_URL: z
+    .string()
+    .default('http://localhost:5000/api/v1/auth/google/callback')
+    .refine(isValidHttpUrl, {
+      message: 'GOOGLE_CALLBACK_URL must be a valid http:// or https:// URL',
+    }),
   FINNHUB_API_KEY: z.string().optional().default(''),
   ALPHA_VANTAGE_API_KEY: z.string().optional().default(''),
   BINANCE_WS_URL: z
