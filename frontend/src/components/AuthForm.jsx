@@ -150,7 +150,7 @@ export default function AuthForm({ mode = 'login' }) {
       <div className="mt-5 flex items-center justify-between border-t border-[#1f293d] pt-4 text-xs text-slate-400">
         <span className="inline-flex items-center gap-1 text-emerald-400">
           <ShieldCheck className="h-3.5 w-3.5" />
-          HttpOnly Cookie Auth
+          Encrypted Session
         </span>
         {isRegister ? (
           <Link href="/login" className="font-medium text-emerald-400 hover:underline">
