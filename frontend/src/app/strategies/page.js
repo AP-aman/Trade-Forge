@@ -1,8 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import Link from 'next/link';
-import { Bot, Lock, Play, Power, Trash2 } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { Bot, Play, Power, Trash2 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { strategyApi } from '@/lib/api';
 import { formatDateTime, formatMoney, formatPercent, isPositive } from '@/lib/format';
@@ -13,6 +13,7 @@ const INDICATORS = ['SMA', 'EMA', 'RSI', 'BOLLINGER'];
 const INTERVALS = ['1m', '5m', '15m', '1h', '1d'];
 
 export default function StrategiesPage() {
+  const router = useRouter();
   const { isAuthenticated, loading: authLoading } = useAuth();
   const [strategies, setStrategies] = useState([]);
   const [selectedReport, setSelectedReport] = useState(null);
@@ -45,10 +46,14 @@ export default function StrategiesPage() {
   }, [isAuthenticated]);
 
   useEffect(() => {
+    if (!authLoading && !isAuthenticated) {
+      router.replace('/login');
+      return;
+    }
     if (!authLoading && isAuthenticated) {
       loadStrategies();
     }
-  }, [authLoading, isAuthenticated, loadStrategies]);
+  }, [authLoading, isAuthenticated, loadStrategies, router]);
 
   const handleCreate = async (e) => {
     e.preventDefault();
@@ -137,22 +142,8 @@ export default function StrategiesPage() {
     }
   };
 
-  if (!authLoading && !isAuthenticated) {
-    return (
-      <div className="mx-auto my-10 max-w-lg rounded-xl border border-[#1f293d] bg-[#111622] p-8 text-center">
-        <Lock className="mx-auto mb-2 h-6 w-6 text-slate-400" />
-        <h1 className="text-base font-semibold text-white">Algo Studio & Backtest Lab</h1>
-        <p className="mt-1 text-xs text-slate-400">
-          Sign in to build SMA/EMA/RSI/Bollinger strategies, run Decimal.js backtests, and toggle live paper bots.
-        </p>
-        <Link
-          href="/login"
-          className="mt-4 inline-block rounded-lg bg-emerald-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-emerald-400"
-        >
-          Login to Continue
-        </Link>
-      </div>
-    );
+  if (authLoading || !isAuthenticated) {
+    return null;
   }
 
   return (

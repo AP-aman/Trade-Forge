@@ -1,8 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import Link from 'next/link';
-import { Award, Lock, RefreshCw, TrendingUp, Wallet } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { Award, RefreshCw, TrendingUp, Wallet } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { portfolioApi } from '@/lib/api';
 import {
@@ -17,6 +17,7 @@ import {
 const SYMBOLS = ['', 'BTCUSDT', 'ETHUSDT', 'SOLUSDT', 'RELIANCE', 'TCS', 'INFY'];
 
 export default function PortfolioPage() {
+  const router = useRouter();
   const { isAuthenticated, loading: authLoading } = useAuth();
   const [portfolio, setPortfolio] = useState(null);
   const [transactions, setTransactions] = useState([]);
@@ -57,10 +58,18 @@ export default function PortfolioPage() {
   }, [isAuthenticated, page, symbolFilter, sideFilter]);
 
   useEffect(() => {
-    if (!authLoading) {
+    if (!authLoading && !isAuthenticated) {
+      router.replace('/login');
+      return;
+    }
+    if (!authLoading && isAuthenticated) {
       loadData();
     }
-  }, [authLoading, loadData]);
+  }, [authLoading, isAuthenticated, loadData, router]);
+
+  if (authLoading || !isAuthenticated) {
+    return null;
+  }
 
   const pnlColor = (val) =>
     isPositive(val)
@@ -88,20 +97,7 @@ export default function PortfolioPage() {
         </button>
       </div>
 
-      {!authLoading && !isAuthenticated ? (
-        <div className="rounded-xl border border-[#1f293d] bg-[#111622] p-8 text-center">
-          <Lock className="mx-auto mb-2 h-6 w-6 text-slate-400" />
-          <p className="text-sm text-slate-300">
-            Sign in to view your personal portfolio net worth, holdings, and ledger.
-          </p>
-          <Link
-            href="/login"
-            className="mt-4 inline-block rounded-lg bg-emerald-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-emerald-400"
-          >
-            Login Now
-          </Link>
-        </div>
-      ) : portfolio ? (
+      {portfolio ? (
         <>
           {/* 4 KPI Cards */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
