@@ -2,10 +2,18 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { RefreshCw, RotateCcw, Search, ShieldAlert, ShieldCheck } from 'lucide-react';
+import { RefreshCw, RotateCcw, ShieldAlert, ShieldCheck } from 'lucide-react';
+import AuroraSearchInput from '@/components/AuroraSearchInput';
 import { useAuth } from '@/context/AuthContext';
 import { adminApi } from '@/lib/api';
 import { formatMoney } from '@/lib/format';
+
+const ROLE_CYCLE = ['', 'user', 'admin'];
+const ROLE_LABELS = {
+  '': 'All roles',
+  user: 'Traders only',
+  admin: 'Admins only',
+};
 
 export default function AdminPage() {
   const router = useRouter();
@@ -13,6 +21,7 @@ export default function AdminPage() {
   const [stats, setStats] = useState(null);
   const [users, setUsers] = useState([]);
   const [search, setSearch] = useState('');
+  const [roleFilter, setRoleFilter] = useState('');
   const [resettingId, setResettingId] = useState(null);
   const [feedback, setFeedback] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -23,7 +32,11 @@ export default function AdminPage() {
     try {
       const [statsData, usersData] = await Promise.all([
         adminApi.getStats(),
-        adminApi.getUsers({ limit: 30, ...(search.trim() ? { search: search.trim() } : {}) }),
+        adminApi.getUsers({
+          limit: 30,
+          ...(search.trim() ? { search: search.trim() } : {}),
+          ...(roleFilter ? { role: roleFilter } : {}),
+        }),
       ]);
       setStats(statsData);
       setUsers(usersData.users || []);
@@ -32,7 +45,14 @@ export default function AdminPage() {
     } finally {
       setLoading(false);
     }
-  }, [isAuthenticated, isAdmin, search]);
+  }, [isAuthenticated, isAdmin, search, roleFilter]);
+
+  const cycleRoleFilter = () => {
+    setRoleFilter((prev) => {
+      const idx = ROLE_CYCLE.indexOf(prev);
+      return ROLE_CYCLE[(idx + 1) % ROLE_CYCLE.length];
+    });
+  };
 
   useEffect(() => {
     if (!authLoading && !isAuthenticated) {
@@ -164,18 +184,24 @@ export default function AdminPage() {
 
       {/* Traders Table */}
       <section className="tf-card p-4">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-sm font-semibold text-white">Traders &amp; Wallets</h2>
-          <div className="relative">
-            <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-400" />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search name or email..."
-              className="rounded-xl border border-[#253042] bg-[#161b23] py-1.5 pl-8 pr-3 text-xs text-white outline-none transition focus:border-emerald-500"
-            />
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-2.5">
+            <h2 className="text-sm font-semibold text-white">Traders &amp; Wallets</h2>
+            {roleFilter && (
+              <span className="rounded-full border border-emerald-500/35 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-medium text-emerald-300">
+                {ROLE_LABELS[roleFilter]}
+              </span>
+            )}
           </div>
+          <AuroraSearchInput
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search name or email..."
+            onFilterClick={cycleRoleFilter}
+            filterActive={Boolean(roleFilter)}
+            filterTitle={`Role filter: ${ROLE_LABELS[roleFilter]} (click to cycle)`}
+            ariaLabel="Search traders by name or email"
+          />
         </div>
 
         <div className="overflow-x-auto">
