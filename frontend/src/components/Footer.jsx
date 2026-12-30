@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -12,6 +12,7 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import ParticleBrandWatermark from '@/components/ParticleBrandWatermark';
 
 const TRADING_ENGINE_LINKS = [
   { href: '/', label: 'Live Trading Terminal' },
@@ -43,7 +44,7 @@ const WORKSPACE_ABOUT_LINKS = [
  * - Slim 1-line status bar on authenticated trading workspaces.
  * - On public landing: top social/QR strip + split 2-box ALOMA-inspired layout
  *   (interactive 3D Developer Card on left + link directory & inline email bar on right)
- *   above the full-width outlined TradeForge watermark.
+ *   above the full-width cursor-reactive particle TradeForge watermark.
  */
 export default function Footer() {
   const pathname = usePathname();
@@ -57,7 +58,6 @@ export default function Footer() {
     gy: 50,
     active: false,
   });
-  const gradId = useId().replace(/:/g, '');
 
   if (loading || pathname === '/login' || pathname === '/register') {
     return null;
@@ -123,9 +123,6 @@ export default function Footer() {
       </footer>
     );
   }
-
-  const strokeGradId = `${gradId}-wm-stroke`;
-  const fillGradId = `${gradId}-wm-fill`;
 
   return (
     <footer className="mt-20 border-t border-[#1e2024] bg-[#040506]">
@@ -412,70 +409,8 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* Full-Width Giant Outlined Brand Watermark */}
-        <div className="my-12 overflow-hidden sm:my-14" aria-hidden="true">
-          <svg
-            viewBox="0 0 1160 190"
-            className="h-auto w-full select-none"
-            fill="none"
-          >
-            <defs>
-              <linearGradient
-                id={strokeGradId}
-                x1="0%"
-                y1="0%"
-                x2="100%"
-                y2="0%"
-              >
-                <stop offset="0%" stopColor="#2b5a14" />
-                <stop offset="45%" stopColor="#263322" />
-                <stop offset="100%" stopColor="#222427" />
-              </linearGradient>
-              <linearGradient
-                id={fillGradId}
-                x1="0%"
-                y1="0%"
-                x2="0%"
-                y2="100%"
-              >
-                <stop offset="0%" stopColor="rgba(94, 243, 22, 0.05)" />
-                <stop offset="100%" stopColor="rgba(4, 5, 6, 0)" />
-              </linearGradient>
-            </defs>
-
-            <rect
-              x="8"
-              y="26"
-              width="126"
-              height="126"
-              rx="34"
-              fill={`url(#${fillGradId})`}
-              stroke={`url(#${strokeGradId})`}
-              strokeWidth="1.5"
-            />
-            <path
-              d="M32 94 H54 L68 58 L82 122 L96 78 L112 94"
-              stroke={`url(#${strokeGradId})`}
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-
-            <text
-              x="166"
-              y="142"
-              fontSize="154"
-              fontWeight="600"
-              letterSpacing="-4"
-              fontFamily="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif"
-              fill={`url(#${fillGradId})`}
-              stroke={`url(#${strokeGradId})`}
-              strokeWidth="1.4"
-            >
-              TradeForge
-            </text>
-          </svg>
-        </div>
+        {/* Full-Width Cursor-Interactive Particle Brand Watermark */}
+        <ParticleBrandWatermark />
 
         {/* Bottom Architectural Status & Meta Strip */}
         <div className="flex flex-col items-start justify-between gap-3 font-mono text-xs text-slate-500 sm:flex-row sm:items-center">
