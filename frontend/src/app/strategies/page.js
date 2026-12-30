@@ -171,9 +171,9 @@ export default function StrategiesPage() {
         {/* Strategy Builder Form */}
         <form
           onSubmit={handleCreate}
-          className="space-y-3 rounded-xl border border-[#1f293d] bg-[#111622] p-4 lg:col-span-4"
+          className="tf-card space-y-3 p-4 lg:col-span-4"
         >
-          <div className="flex items-center gap-2 border-b border-[#1f293d] pb-2">
+          <div className="flex items-center gap-2 border-b border-[#1d2532] pb-2">
             <Bot className="h-4 w-4 text-emerald-400" />
             <h2 className="text-sm font-semibold text-white">Create Algo Strategy</h2>
           </div>
@@ -185,7 +185,7 @@ export default function StrategiesPage() {
               value={name}
               onChange={(e) => setName(e.target.value)}
               required
-              className="w-full rounded-lg border border-[#253047] bg-[#0b0e14] px-3 py-2 text-xs text-white outline-none focus:border-emerald-500"
+              className="w-full rounded-xl border border-[#253042] bg-[#161b23] px-3 py-2 text-xs text-white outline-none transition focus:border-emerald-500"
             />
           </div>
 
@@ -195,7 +195,7 @@ export default function StrategiesPage() {
               <select
                 value={symbol}
                 onChange={(e) => setSymbol(e.target.value)}
-                className="w-full rounded-lg border border-[#253047] bg-[#0b0e14] px-2.5 py-2 text-xs text-white"
+                className="w-full rounded-xl border border-[#253042] bg-[#161b23] px-2.5 py-2 text-xs text-white outline-none focus:border-emerald-500"
               >
                 {SYMBOLS.map((s) => (
                   <option key={s} value={s}>
@@ -209,7 +209,7 @@ export default function StrategiesPage() {
               <select
                 value={indicatorType}
                 onChange={(e) => setIndicatorType(e.target.value)}
-                className="w-full rounded-lg border border-[#253047] bg-[#0b0e14] px-2.5 py-2 text-xs text-white"
+                className="w-full rounded-xl border border-[#253042] bg-[#161b23] px-2.5 py-2 text-xs text-white outline-none focus:border-emerald-500"
               >
                 {INDICATORS.map((ind) => (
                   <option key={ind} value={ind}>
@@ -230,7 +230,7 @@ export default function StrategiesPage() {
                   max={100}
                   value={shortWindow}
                   onChange={(e) => setShortWindow(e.target.value)}
-                  className="w-full rounded-lg border border-[#253047] bg-[#0b0e14] px-3 py-2 text-xs text-white"
+                  className="w-full rounded-xl border border-[#253042] bg-[#161b23] px-3 py-2 text-xs text-white outline-none focus:border-emerald-500"
                 />
               </div>
               <div>
@@ -241,7 +241,7 @@ export default function StrategiesPage() {
                   max={200}
                   value={longWindow}
                   onChange={(e) => setLongWindow(e.target.value)}
-                  className="w-full rounded-lg border border-[#253047] bg-[#0b0e14] px-3 py-2 text-xs text-white"
+                  className="w-full rounded-xl border border-[#253042] bg-[#161b23] px-3 py-2 text-xs text-white outline-none focus:border-emerald-500"
                 />
               </div>
             </div>
@@ -257,7 +257,7 @@ export default function StrategiesPage() {
                   max={50}
                   value={rsiPeriod}
                   onChange={(e) => setRsiPeriod(e.target.value)}
-                  className="w-full rounded-lg border border-[#253047] bg-[#0b0e14] px-2.5 py-2 text-xs text-white"
+                  className="w-full rounded-xl border border-[#253042] bg-[#161b23] px-2.5 py-2 text-xs text-white outline-none focus:border-emerald-500"
                 />
               </div>
               <div>
@@ -268,7 +268,7 @@ export default function StrategiesPage() {
                   max={49}
                   value={oversold}
                   onChange={(e) => setOversold(e.target.value)}
-                  className="w-full rounded-lg border border-[#253047] bg-[#0b0e14] px-2.5 py-2 text-xs text-white"
+                  className="w-full rounded-xl border border-[#253042] bg-[#161b23] px-2.5 py-2 text-xs text-white outline-none focus:border-emerald-500"
                 />
               </div>
               <div>
@@ -279,7 +279,7 @@ export default function StrategiesPage() {
                   max={95}
                   value={overbought}
                   onChange={(e) => setOverbought(e.target.value)}
-                  className="w-full rounded-lg border border-[#253047] bg-[#0b0e14] px-2.5 py-2 text-xs text-white"
+                  className="w-full rounded-xl border border-[#253042] bg-[#161b23] px-2.5 py-2 text-xs text-white outline-none focus:border-emerald-500"
                 />
               </div>
             </div>
@@ -295,7 +295,7 @@ export default function StrategiesPage() {
                   max={100}
                   value={bbPeriod}
                   onChange={(e) => setBbPeriod(e.target.value)}
-                  className="w-full rounded-lg border border-[#253047] bg-[#0b0e14] px-3 py-2 text-xs text-white"
+                  className="w-full rounded-xl border border-[#253042] bg-[#161b23] px-3 py-2 text-xs text-white outline-none focus:border-emerald-500"
                 />
               </div>
               <div>
@@ -307,7 +307,7 @@ export default function StrategiesPage() {
                   max={5}
                   value={stdDev}
                   onChange={(e) => setStdDev(e.target.value)}
-                  className="w-full rounded-lg border border-[#253047] bg-[#0b0e14] px-3 py-2 text-xs text-white"
+                  className="w-full rounded-xl border border-[#253042] bg-[#161b23] px-3 py-2 text-xs text-white outline-none focus:border-emerald-500"
                 />
               </div>
             </div>
@@ -319,7 +319,7 @@ export default function StrategiesPage() {
               <select
                 value={interval}
                 onChange={(e) => setInterval(e.target.value)}
-                className="w-full rounded-lg border border-[#253047] bg-[#0b0e14] px-2.5 py-2 text-xs text-white"
+                className="w-full rounded-xl border border-[#253042] bg-[#161b23] px-2.5 py-2 text-xs text-white outline-none focus:border-emerald-500"
               >
                 {INTERVALS.map((tf) => (
                   <option key={tf} value={tf}>
@@ -335,7 +335,7 @@ export default function StrategiesPage() {
                 value={orderQuantity}
                 onChange={(e) => setOrderQuantity(e.target.value)}
                 required
-                className="tabular-nums w-full rounded-lg border border-[#253047] bg-[#0b0e14] px-3 py-2 text-xs text-white"
+                className="tabular-nums w-full rounded-xl border border-[#253042] bg-[#161b23] px-3 py-2 text-xs text-white outline-none focus:border-emerald-500"
               />
             </div>
           </div>
@@ -343,7 +343,7 @@ export default function StrategiesPage() {
           <button
             type="submit"
             disabled={creating}
-            className="w-full rounded-lg bg-emerald-500 py-2.5 text-xs font-bold text-slate-950 transition hover:bg-emerald-400 disabled:opacity-50"
+            className="tf-btn-emerald w-full py-2.5 text-xs"
           >
             {creating ? 'Saving Strategy...' : 'Save Trading Strategy'}
           </button>
@@ -351,7 +351,7 @@ export default function StrategiesPage() {
 
         {/* Saved Strategies + Backtest Viewer */}
         <div className="space-y-6 lg:col-span-8">
-          <div className="rounded-xl border border-[#1f293d] bg-[#111622] p-4">
+          <div className="tf-card p-4">
             <h2 className="mb-3 text-sm font-semibold text-white">
               My Strategies ({strategies.length})
             </h2>
@@ -364,7 +364,7 @@ export default function StrategiesPage() {
                 {strategies.map((s) => (
                   <div
                     key={s._id}
-                    className="flex flex-col justify-between rounded-lg border border-[#1f293d] bg-[#0d121c] p-3.5"
+                    className="flex flex-col justify-between rounded-xl border border-[#222c3c] bg-[#0b0f14] p-3.5"
                   >
                     <div>
                       <div className="flex items-start justify-between gap-2">
@@ -430,7 +430,7 @@ export default function StrategiesPage() {
 
           {/* Backtest Results & Equity Curve */}
           {selectedReport && (
-            <div className="space-y-4 rounded-xl border border-[#1f293d] bg-[#111622] p-4">
+            <div className="tf-card space-y-4 p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h2 className="text-sm font-semibold text-white">
@@ -447,7 +447,7 @@ export default function StrategiesPage() {
               </div>
 
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-                <div className="rounded-lg border border-[#1f293d] bg-[#0d121c] p-3">
+                <div className="rounded-xl border border-[#222c3c] bg-[#0b0f14] p-3">
                   <div className="text-[10px] uppercase text-slate-400">ROI</div>
                   <div
                     className={`tabular-nums mt-1 text-lg font-bold ${
@@ -459,25 +459,25 @@ export default function StrategiesPage() {
                     {formatPercent(selectedReport.backtest.roi)}
                   </div>
                 </div>
-                <div className="rounded-lg border border-[#1f293d] bg-[#0d121c] p-3">
+                <div className="rounded-xl border border-[#222c3c] bg-[#0b0f14] p-3">
                   <div className="text-[10px] uppercase text-slate-400">Win Rate</div>
                   <div className="tabular-nums mt-1 text-lg font-bold text-white">
                     {selectedReport.backtest.winRate}%
                   </div>
                 </div>
-                <div className="rounded-lg border border-[#1f293d] bg-[#0d121c] p-3">
+                <div className="rounded-xl border border-[#222c3c] bg-[#0b0f14] p-3">
                   <div className="text-[10px] uppercase text-slate-400">Max Drawdown</div>
                   <div className="tabular-nums mt-1 text-lg font-bold text-rose-400">
                     -{selectedReport.backtest.maxDrawdown}%
                   </div>
                 </div>
-                <div className="rounded-lg border border-[#1f293d] bg-[#0d121c] p-3">
+                <div className="rounded-xl border border-[#222c3c] bg-[#0b0f14] p-3">
                   <div className="text-[10px] uppercase text-slate-400">Sharpe Ratio</div>
                   <div className="tabular-nums mt-1 text-lg font-bold text-sky-400">
                     {selectedReport.backtest.sharpeRatio}
                   </div>
                 </div>
-                <div className="rounded-lg border border-[#1f293d] bg-[#0d121c] p-3">
+                <div className="rounded-xl border border-[#222c3c] bg-[#0b0f14] p-3">
                   <div className="text-[10px] uppercase text-slate-400">Profit Factor</div>
                   <div className="tabular-nums mt-1 text-lg font-bold text-emerald-300">
                     {selectedReport.backtest.profitFactor}

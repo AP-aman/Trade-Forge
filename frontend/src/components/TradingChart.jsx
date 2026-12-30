@@ -41,21 +41,21 @@ export default function TradingChart({ candles = [], livePrice = null }) {
 
     const chart = createChart(container, {
       layout: {
-        background: { type: ColorType.Solid, color: '#0d121c' },
+        background: { type: ColorType.Solid, color: '#0b0f14' },
         textColor: '#94a3b8',
       },
       grid: {
-        vertLines: { color: '#182032' },
-        horzLines: { color: '#182032' },
+        vertLines: { color: '#171f2b' },
+        horzLines: { color: '#171f2b' },
       },
       crosshair: {
         mode: CrosshairMode.Normal,
       },
       rightPriceScale: {
-        borderColor: '#1f293d',
+        borderColor: '#222c3c',
       },
       timeScale: {
-        borderColor: '#1f293d',
+        borderColor: '#222c3c',
         timeVisible: true,
         secondsVisible: false,
       },
@@ -120,7 +120,7 @@ export default function TradingChart({ candles = [], livePrice = null }) {
   return (
     <div
       ref={containerRef}
-      className="h-[410px] w-full overflow-hidden rounded-lg border border-[#1f293d] bg-[#0d121c]"
+      className="h-[410px] w-full overflow-hidden rounded-xl border border-[#222c3c] bg-[#0b0f14]"
     />
   );
 }

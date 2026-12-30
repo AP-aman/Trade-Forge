@@ -17,21 +17,21 @@ export default function MarketWatchlist({
         : 'bg-rose-500/15 text-rose-300 ring-rose-500/30';
 
   return (
-    <section className="flex flex-col rounded-xl border border-[#1f293d] bg-[#111622]">
-      <div className="flex items-center justify-between border-b border-[#1f293d] px-4 py-3">
+    <section className="tf-card flex flex-col overflow-hidden">
+      <div className="flex items-center justify-between border-b border-[#1d2532] px-4 py-3">
         <div>
           <h2 className="text-sm font-semibold text-white">Market Watch</h2>
           <p className="text-[11px] text-slate-400">Live market price stream</p>
         </div>
         <span
-          className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase ring-1 ${statusStyles}`}
+          className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase ring-1 ${statusStyles}`}
         >
           <Radio className="h-3 w-3" />
           {wsStatus === 'connected' ? 'Live' : wsStatus}
         </span>
       </div>
 
-      <div className="divide-y divide-[#1a2234]">
+      <div className="divide-y divide-[#18202c]">
         {prices.length === 0 ? (
           <div className="px-4 py-8 text-center text-xs text-slate-400">
             Connecting to market feed...
@@ -49,8 +49,8 @@ export default function MarketWatchlist({
                 onClick={() => onSelectSymbol(tick.symbol)}
                 className={`flex w-full items-center justify-between px-4 py-3 text-left transition ${
                   active
-                    ? 'bg-[#182133] ring-1 ring-inset ring-emerald-500/40'
-                    : 'hover:bg-[#151b28]'
+                    ? 'bg-emerald-500/10 ring-1 ring-inset ring-emerald-500/35'
+                    : 'hover:bg-[#161b23]'
                 }`}
               >
                 <div>
@@ -61,7 +61,7 @@ export default function MarketWatchlist({
                     <span
                       className={`rounded px-1.5 py-0.5 text-[9px] font-semibold uppercase ${
                         tick.isSimulated
-                          ? 'bg-slate-700/60 text-slate-300'
+                          ? 'bg-[#1c232e] text-slate-300'
                           : 'bg-emerald-500/15 text-emerald-300'
                       }`}
                     >

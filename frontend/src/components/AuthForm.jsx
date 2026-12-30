@@ -164,15 +164,7 @@ export default function AuthForm({ mode = 'login' }) {
         {/* Vertical emerald aurora rays fading seamlessly into dark surface */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-44"
-          style={{
-            background:
-              'linear-gradient(180deg, rgba(16,185,129,0.24) 0%, rgba(16,185,129,0.06) 55%, rgba(14,18,24,0) 100%), repeating-linear-gradient(90deg, rgba(16,185,129,0.14) 0px, rgba(16,185,129,0.02) 10px, rgba(52,211,153,0.18) 18px, rgba(14,18,24,0) 34px)',
-            WebkitMaskImage:
-              'linear-gradient(180deg, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.5) 55%, rgba(0,0,0,0) 100%)',
-            maskImage:
-              'linear-gradient(180deg, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.5) 55%, rgba(0,0,0,0) 100%)',
-          }}
+          className="aurora-rays pointer-events-none absolute inset-x-0 top-0 h-44"
         />
 
         <div className="relative px-7 pb-7 pt-9">
