@@ -225,7 +225,7 @@ export default function Navbar() {
           setActiveMenu(null);
         }
       }}
-      className="sticky top-0 z-50 border-b border-[#1c1e21] bg-[#08090a]/92 backdrop-blur-md"
+      className="sticky top-0 z-50 border-b border-[#1c1e21] bg-[#0a0b0c]/95 backdrop-blur-md"
     >
       {/* Subtle Parrot Green top hairline */}
       <div
@@ -371,7 +371,15 @@ export default function Navbar() {
       {/* Interactive Mega-Menu Panels (Desktop) */}
       {activeMenu && (
         <div className="pointer-events-auto absolute inset-x-0 top-full hidden justify-center px-6 pt-2 lg:flex">
-          <div className="w-full max-w-4xl rounded-3xl border border-[#2a2c30] bg-[#141517]/98 p-6 shadow-[0_28px_70px_rgba(0,0,0,0.9)] backdrop-blur-xl">
+          <div
+            aria-hidden="true"
+            onClick={() => setActiveMenu(null)}
+            onMouseEnter={() => {
+              if (activeMenu !== 'search') setActiveMenu(null);
+            }}
+            className="absolute inset-x-0 top-0 h-screen bg-black/60 backdrop-blur-[2px]"
+          />
+          <div className="relative z-10 w-full max-w-4xl rounded-3xl border border-[#2f3237] bg-[#1b1d20] p-6 shadow-[0_28px_70px_rgba(0,0,0,0.95)]">
             {/* 1. TRADING MEGA-MENU */}
             {activeMenu === 'trading' && (
               <div className="grid grid-cols-12 gap-6">
@@ -911,7 +919,7 @@ export default function Navbar() {
 
       {/* Mobile Navigation Drawer */}
       {!loading && mobileOpen && (
-        <div className="border-t border-[#1c1e21] bg-[#0b0c0e]/98 px-4 py-4 lg:hidden">
+        <div className="border-t border-[#242629] bg-[#16181b] px-4 py-4 lg:hidden">
           {isAuthenticated ? (
             <div className="space-y-3">
               <div className="flex items-center justify-between rounded-xl border border-[#242629] bg-[#141517] px-3 py-2 text-xs">
