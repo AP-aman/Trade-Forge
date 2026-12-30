@@ -31,7 +31,7 @@ export default function LandingShowcase() {
   const { priceList } = usePriceStream();
 
   return (
-    <div className="space-y-16 pb-12">
+    <div className="space-y-16 pb-4">
       {/* Live Market Ticker Strip (Obsidian Matte) */}
       <section
         id="markets"
