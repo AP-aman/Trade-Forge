@@ -430,3 +430,57 @@ body {
   z-index: 2;
   pointer-events: none;
 }
+
+/* 3-Step Onboarding Card Shimmer & Spotlight Sweep */
+@keyframes tf-step-sheen {
+  0% {
+    transform: translateX(-140%) skewX(-18deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.65;
+  }
+  80% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: translateX(220%) skewX(-18deg);
+    opacity: 0;
+  }
+}
+
+.tf-step-card-sheen {
+  position: absolute;
+  inset: 0;
+  width: 55%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(94, 243, 22, 0.14),
+    rgba(255, 255, 255, 0.08),
+    transparent
+  );
+  animation: tf-step-sheen 2.4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* Seamless Infinite Market Ticker Marquee */
+@keyframes tf-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.tf-marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: tf-marquee 30s linear infinite;
+}
+
+.tf-marquee-wrap:hover .tf-marquee-track {
+  animation-play-state: paused;
+}
