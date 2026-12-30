@@ -136,7 +136,7 @@ export default function AdminPage() {
           </div>
 
           <div className="rounded-xl border border-[#1f293d] bg-[#111622] p-4">
-            <div className="text-xs text-slate-400">Datastores Health</div>
+            <div className="text-xs text-slate-400">System Status</div>
             <p className="mt-2 text-sm font-semibold text-emerald-300">
               MongoDB: {infra.mongodb}
             </p>
