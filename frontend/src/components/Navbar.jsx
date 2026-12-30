@@ -78,15 +78,27 @@ const QUICK_SEARCH_ITEMS = [
     authHref: '/portfolio',
   },
   {
+    title: 'Skill Hub — Beginner Guide & Tutorial',
+    category: 'Learn',
+    href: '/skill-hub',
+    authHref: '/skill-hub',
+  },
+  {
+    title: 'Order Types — Market, Limit, SL & TP',
+    category: 'Learn',
+    href: '/order-types',
+    authHref: '/order-types',
+  },
+  {
     title: 'Algo Studio — SMA / EMA / RSI / Bollinger',
     category: 'Quant',
-    href: '/strategies',
+    href: '/skill-hub#indicators',
     authHref: '/strategies',
   },
   {
     title: 'Historical Strategy Backtesting',
     category: 'Quant',
-    href: '/strategies',
+    href: '/skill-hub#backtest-metrics',
     authHref: '/strategies',
   },
   {
@@ -99,22 +111,36 @@ const QUICK_SEARCH_ITEMS = [
 
 const LEARN_GUIDES = [
   {
-    id: 'backtest',
-    title: 'Skill Hub: What is Backtesting?',
+    id: 'skill-hub',
+    href: '/skill-hub',
+    label: 'Skill Hub',
+    title: 'Skill Hub: Step-by-Step Beginner Guide',
     summary:
-      'Test SMA, EMA, RSI, or Bollinger rules on past historical candles to verify ROI, Win Rate & Max Drawdown before turning Auto Bot ON.',
+      'Learn how to start with ₹1,00,000 paper money, pick live charts, understand SMA/EMA/RSI/Bollinger indicators, and automate safe bots.',
   },
   {
     id: 'orders',
-    title: 'Order Types: Market, Limit & SL/TP',
+    href: '/order-types',
+    label: 'Order Types Guide',
+    title: 'Order Types: Market, Limit, Stop-Loss & Take-Profit',
     summary:
-      'Market executes instantly at live price; Limit, Stop-Loss & Take-Profit lock funds safely and trigger automatically when live ticks cross your target.',
+      'Market executes instantly at live price; Limit waits cleanly for your target price; Stop-Loss & Take-Profit auto-manage risk and profits.',
+  },
+  {
+    id: 'backtest',
+    href: '/skill-hub#backtest-metrics',
+    label: 'Backtesting & Metrics',
+    title: 'Reading ROI, Win Rate & Drawdown Reports',
+    summary:
+      'Check how your strategy performed across 100 past candles before turning your live Auto Bot ON.',
   },
   {
     id: 'wallet',
-    title: 'Paper Wallet & Virtual Capital',
+    href: '/skill-hub#wallet-faq',
+    label: 'Paper Wallet FAQ',
+    title: 'Paper Wallet & Virtual Capital Rules',
     summary:
-      'Every account starts with ₹1,00,000 virtual capital using exact decimal math — zero real-money risk, with fair admin reset support.',
+      'Understand Available Cash vs Locked Cash on open orders, zero real-money risk, and fair ₹1,00,000 wallet resets.',
   },
 ];
 
@@ -132,17 +158,42 @@ export default function Navbar() {
   const { user, wallet, isAuthenticated, isAdmin, loading, logout } = useAuth();
 
   const [activeMenu, setActiveMenu] = useState(null);
-  const [selectedGuideId, setSelectedGuideId] = useState('backtest');
+  const [selectedGuideId, setSelectedGuideId] = useState('skill-hub');
   const [searchQuery, setSearchQuery] = useState('');
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const headerRef = useRef(null);
   const searchInputRef = useRef(null);
+  const closeTimerRef = useRef(null);
+
+  const cancelCloseTimer = () => {
+    if (closeTimerRef.current) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+  };
+
+  const openMenu = (id) => {
+    cancelCloseTimer();
+    setActiveMenu(id);
+  };
+
+  const scheduleClose = () => {
+    cancelCloseTimer();
+    closeTimerRef.current = window.setTimeout(() => {
+      setActiveMenu(null);
+    }, 140);
+  };
 
   useEffect(() => {
+    cancelCloseTimer();
     setActiveMenu(null);
     setMobileOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    return () => cancelCloseTimer();
+  }, []);
 
   useEffect(() => {
     if (activeMenu === 'search') {
@@ -220,9 +271,10 @@ export default function Navbar() {
   return (
     <header
       ref={headerRef}
+      onMouseEnter={cancelCloseTimer}
       onMouseLeave={() => {
         if (activeMenu && activeMenu !== 'search') {
-          setActiveMenu(null);
+          scheduleClose();
         }
       }}
       className="sticky top-0 z-50 border-b border-[#1c1e21] bg-[#0a0b0c]/95 backdrop-blur-md"
@@ -264,8 +316,8 @@ export default function Navbar() {
               <button
                 key={item.id}
                 type="button"
-                onMouseEnter={() => setActiveMenu(item.id)}
-                onClick={() => toggleMenu(item.id)}
+                onMouseEnter={() => openMenu(item.id)}
+                onClick={() => openMenu(item.id)}
                 aria-expanded={isOpen}
                 className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
                   isOpen
@@ -288,7 +340,10 @@ export default function Navbar() {
 
           <button
             type="button"
-            onClick={() => toggleMenu('search')}
+            onClick={() => {
+              cancelCloseTimer();
+              toggleMenu('search');
+            }}
             aria-label="Quick search markets and pages"
             aria-expanded={activeMenu === 'search'}
             className={`inline-flex h-7 w-7 items-center justify-center rounded-full transition ${
@@ -370,16 +425,23 @@ export default function Navbar() {
 
       {/* Interactive Mega-Menu Panels (Desktop) */}
       {activeMenu && (
-        <div className="pointer-events-auto absolute inset-x-0 top-full hidden justify-center px-6 pt-2 lg:flex">
+        <div className="absolute inset-x-0 top-full hidden lg:block">
+          {/* Dim Scrim behind card (z-10) */}
           <div
             aria-hidden="true"
             onClick={() => setActiveMenu(null)}
             onMouseEnter={() => {
-              if (activeMenu !== 'search') setActiveMenu(null);
+              if (activeMenu !== 'search') scheduleClose();
             }}
-            className="absolute inset-x-0 top-0 h-screen bg-black/60 backdrop-blur-[2px]"
+            className="absolute inset-x-0 top-0 z-10 h-screen bg-black/60 backdrop-blur-[2px]"
           />
-          <div className="relative z-10 w-full max-w-4xl rounded-3xl border border-[#2f3237] bg-[#1b1d20] p-6 shadow-[0_28px_70px_rgba(0,0,0,0.95)]">
+
+          {/* Hover Bridge (pt-2) + Solid Light-Black Card (z-20 above scrim!) */}
+          <div
+            onMouseEnter={cancelCloseTimer}
+            className="relative z-20 mx-auto max-w-4xl px-6 pt-2"
+          >
+            <div className="rounded-3xl border border-[#2f3237] bg-[#1b1d20] p-6 shadow-[0_28px_70px_rgba(0,0,0,0.95)]">
             {/* 1. TRADING MEGA-MENU */}
             {activeMenu === 'trading' && (
               <div className="grid grid-cols-12 gap-6">
@@ -458,7 +520,7 @@ export default function Navbar() {
                         <TrendingUp className="mt-0.5 h-4 w-4 shrink-0 text-[#5ef316]" />
                         <div>
                           <Link
-                            href={isAuthenticated ? '/' : '/login'}
+                            href="/order-types"
                             onClick={() => setActiveMenu(null)}
                             className="text-xs font-semibold text-white hover:text-[#5ef316]"
                           >
@@ -473,7 +535,7 @@ export default function Navbar() {
                         <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-[#5ef316]" />
                         <div>
                           <Link
-                            href="/strategies"
+                            href="/order-types#stop-loss"
                             onClick={() => setActiveMenu(null)}
                             className="text-xs font-semibold text-white hover:text-[#5ef316]"
                           >
@@ -553,17 +615,21 @@ export default function Navbar() {
                   <ul className="space-y-3">
                     <li>
                       <Link
-                        href="/strategies"
+                        href={isAuthenticated ? '/strategies' : '/skill-hub'}
                         onClick={() => setActiveMenu(null)}
                         className="flex items-center gap-2.5 text-sm font-semibold text-white transition hover:text-[#5ef316]"
                       >
                         <Bot className="h-4 w-4 text-[#5ef316]" />
-                        All Trading Strategies
+                        {isAuthenticated
+                          ? 'All Trading Strategies'
+                          : 'How Algo Bots Work'}
                       </Link>
                     </li>
                     <li>
                       <Link
-                        href="/strategies"
+                        href={
+                          isAuthenticated ? '/strategies' : '/skill-hub#indicators'
+                        }
                         onClick={() => setActiveMenu(null)}
                         className="flex items-center gap-2.5 text-sm font-semibold text-white transition hover:text-[#5ef316]"
                       >
@@ -573,7 +639,9 @@ export default function Navbar() {
                     </li>
                     <li>
                       <Link
-                        href="/strategies"
+                        href={
+                          isAuthenticated ? '/strategies' : '/skill-hub#indicators'
+                        }
                         onClick={() => setActiveMenu(null)}
                         className="flex items-center gap-2.5 text-sm font-semibold text-white transition hover:text-[#5ef316]"
                       >
@@ -583,7 +651,11 @@ export default function Navbar() {
                     </li>
                     <li>
                       <Link
-                        href="/strategies"
+                        href={
+                          isAuthenticated
+                            ? '/strategies'
+                            : '/skill-hub#backtest-metrics'
+                        }
                         onClick={() => setActiveMenu(null)}
                         className="flex items-center gap-2.5 text-sm font-semibold text-white transition hover:text-[#5ef316]"
                       >
@@ -651,10 +723,10 @@ export default function Navbar() {
                           const selected = selectedGuide.id === guide.id;
                           return (
                             <li key={guide.id}>
-                              <button
-                                type="button"
+                              <Link
+                                href={guide.href}
                                 onMouseEnter={() => setSelectedGuideId(guide.id)}
-                                onClick={() => setSelectedGuideId(guide.id)}
+                                onClick={() => setActiveMenu(null)}
                                 className={`flex w-full items-center gap-2 text-left text-sm font-semibold transition ${
                                   selected
                                     ? 'text-[#5ef316]'
@@ -662,8 +734,8 @@ export default function Navbar() {
                                 }`}
                               >
                                 <BookOpen className="h-3.5 w-3.5 shrink-0" />
-                                <span>{guide.title.split(':')[0]}</span>
-                              </button>
+                                <span>{guide.label}</span>
+                              </Link>
                             </li>
                           );
                         })}
@@ -675,26 +747,47 @@ export default function Navbar() {
                         Get help
                       </div>
                       <ul className="mt-3 space-y-2.5 text-xs text-slate-300">
-                        <li className="flex items-start gap-2">
-                          <HelpCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#5ef316]" />
-                          <span>Free ₹1,00,000 virtual funds on every account</span>
+                        <li>
+                          <Link
+                            href="/skill-hub"
+                            onClick={() => setActiveMenu(null)}
+                            className="flex items-start gap-2 transition hover:text-[#5ef316]"
+                          >
+                            <HelpCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#5ef316]" />
+                            <span>Step-by-step beginner walkthrough</span>
+                          </Link>
                         </li>
-                        <li className="flex items-start gap-2">
-                          <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#5ef316]" />
-                          <span>Zero real-money deposits or card details needed</span>
+                        <li>
+                          <Link
+                            href="/order-types"
+                            onClick={() => setActiveMenu(null)}
+                            className="flex items-start gap-2 transition hover:text-[#5ef316]"
+                          >
+                            <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#5ef316]" />
+                            <span>How Market, Limit, SL &amp; TP work</span>
+                          </Link>
                         </li>
                       </ul>
                     </div>
                   </div>
 
                   {/* Interactive Guide Preview Box */}
-                  <div className="mt-5 rounded-2xl border border-[#26282b] bg-[#0b0c0e] p-4">
-                    <div className="text-xs font-bold text-[#5ef316]">
-                      {selectedGuide.title}
+                  <div className="mt-5 flex items-end justify-between gap-4 rounded-2xl border border-[#26282b] bg-[#0b0c0e] p-4">
+                    <div>
+                      <div className="text-xs font-bold text-[#5ef316]">
+                        {selectedGuide.title}
+                      </div>
+                      <p className="mt-1 text-xs leading-relaxed text-slate-300">
+                        {selectedGuide.summary}
+                      </p>
                     </div>
-                    <p className="mt-1 text-xs leading-relaxed text-slate-300">
-                      {selectedGuide.summary}
-                    </p>
+                    <Link
+                      href={selectedGuide.href}
+                      onClick={() => setActiveMenu(null)}
+                      className="shrink-0 rounded-full border border-[#5ef316]/40 bg-[#5ef316]/10 px-3 py-1.5 text-[11px] font-bold text-[#5ef316] transition hover:bg-[#5ef316] hover:text-[#08090a]"
+                    >
+                      Read guide →
+                    </Link>
                   </div>
                 </div>
 
@@ -762,20 +855,29 @@ export default function Navbar() {
                   <ul className="space-y-2.5 text-xs font-semibold text-white">
                     <li>
                       <Link
-                        href="/#features"
+                        href="/skill-hub"
                         onClick={() => setActiveMenu(null)}
                         className="block transition hover:text-[#5ef316]"
                       >
-                        Trading Features
+                        Skill Hub (Beginner Guide)
                       </Link>
                     </li>
                     <li>
                       <Link
-                        href="/#algo-quant"
+                        href="/order-types"
                         onClick={() => setActiveMenu(null)}
                         className="block transition hover:text-[#5ef316]"
                       >
-                        Quantitative Backtest Engine
+                        Order Types Explained
+                      </Link>
+                    </li>
+                    <li>
+                      <Link
+                        href="/#features"
+                        onClick={() => setActiveMenu(null)}
+                        className="block transition hover:text-[#5ef316]"
+                      >
+                        Platform Architecture
                       </Link>
                     </li>
                     <li>
@@ -913,6 +1015,7 @@ export default function Navbar() {
                 </div>
               </div>
             )}
+            </div>
           </div>
         </div>
       )}
@@ -966,27 +1069,27 @@ export default function Navbar() {
             <div className="space-y-2">
               <div className="grid grid-cols-2 gap-2">
                 <Link
+                  href="/skill-hub"
+                  onClick={() => setMobileOpen(false)}
+                  className="flex items-center justify-between rounded-xl border border-[#242629] bg-[#141517] px-3 py-2.5 text-xs font-semibold text-white"
+                >
+                  <span>Skill Hub</span>
+                  <ChevronDown className="-rotate-90 h-3.5 w-3.5 text-[#5ef316]" />
+                </Link>
+                <Link
+                  href="/order-types"
+                  onClick={() => setMobileOpen(false)}
+                  className="flex items-center justify-between rounded-xl border border-[#242629] bg-[#141517] px-3 py-2.5 text-xs font-semibold text-white"
+                >
+                  <span>Order Types</span>
+                  <ChevronDown className="-rotate-90 h-3.5 w-3.5 text-[#5ef316]" />
+                </Link>
+                <Link
                   href="/#markets"
                   onClick={() => setMobileOpen(false)}
                   className="flex items-center justify-between rounded-xl border border-[#242629] bg-[#141517] px-3 py-2.5 text-xs font-semibold text-white"
                 >
                   <span>Markets</span>
-                  <ChevronDown className="-rotate-90 h-3.5 w-3.5 text-[#5ef316]" />
-                </Link>
-                <Link
-                  href="/#features"
-                  onClick={() => setMobileOpen(false)}
-                  className="flex items-center justify-between rounded-xl border border-[#242629] bg-[#141517] px-3 py-2.5 text-xs font-semibold text-white"
-                >
-                  <span>Features</span>
-                  <ChevronDown className="-rotate-90 h-3.5 w-3.5 text-[#5ef316]" />
-                </Link>
-                <Link
-                  href="/strategies"
-                  onClick={() => setMobileOpen(false)}
-                  className="flex items-center justify-between rounded-xl border border-[#242629] bg-[#141517] px-3 py-2.5 text-xs font-semibold text-white"
-                >
-                  <span>Quant Studio</span>
                   <ChevronDown className="-rotate-90 h-3.5 w-3.5 text-[#5ef316]" />
                 </Link>
                 <Link

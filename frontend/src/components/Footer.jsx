@@ -16,19 +16,19 @@ const PLATFORM_LINKS = [
 ];
 
 const STRATEGY_LINKS = [
-  { href: '/strategies', label: 'SMA Crossover' },
-  { href: '/strategies', label: 'EMA Crossover' },
-  { href: '/strategies', label: 'RSI Momentum' },
-  { href: '/strategies', label: 'Bollinger Bands' },
-  { href: '/strategies', label: 'Historical Backtest' },
-  { href: '/strategies', label: '1-Click Auto Bot' },
+  { href: '/skill-hub#indicators', label: 'SMA Crossover' },
+  { href: '/skill-hub#indicators', label: 'EMA Crossover' },
+  { href: '/skill-hub#indicators', label: 'RSI Momentum' },
+  { href: '/skill-hub#indicators', label: 'Bollinger Bands' },
+  { href: '/skill-hub#backtest-metrics', label: 'Historical Backtest' },
+  { href: '/skill-hub', label: 'Beginner Skill Hub' },
 ];
 
 const ACCOUNT_LINKS = [
   { href: '/register', label: 'Create Free Account' },
   { href: '/login', label: 'Sign In' },
-  { href: '/login', label: 'Market Orders' },
-  { href: '/login', label: 'Limit & SL/TP' },
+  { href: '/order-types#market', label: 'Market Orders' },
+  { href: '/order-types', label: 'Limit & SL/TP' },
   { href: '/admin', label: 'Admin Console' },
 ];
 
