@@ -7,7 +7,6 @@ import {
   CandlestickChart,
   Layers,
   LineChart,
-  ShieldCheck,
   TrendingUp,
   Wallet,
 } from 'lucide-react';
@@ -74,13 +73,8 @@ export default function LandingShowcase() {
       </section>
 
       {/* Editorial Hero Section (Groww CTA clarity + Zerodha multi-screen showcase) */}
-      <section className="mx-auto max-w-5xl pt-2 text-center">
-        <div className="mx-auto inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1 text-xs font-medium text-emerald-300">
-          <ShieldCheck className="h-3.5 w-3.5" />
-          Zero Real-Money Risk · ₹1,00,000 Free Virtual Capital · Live Markets
-        </div>
-
-        <h1 className="mt-6 text-4xl font-extrabold tracking-tight text-white sm:text-6xl">
+      <section className="mx-auto max-w-5xl pt-6 text-center">
+        <h1 className="text-4xl font-extrabold tracking-tight text-white sm:text-6xl">
           Forge your market edge.
         </h1>
 
