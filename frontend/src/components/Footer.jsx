@@ -1,64 +1,62 @@
 'use client';
 
 import { useId, useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Bot, CandlestickChart, ChevronRight } from 'lucide-react';
+import {
+  Activity,
+  ArrowUpRight,
+  Bot,
+  CandlestickChart,
+  ChevronRight,
+} from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 
-const TRADING_MODE_LINKS = [
+const TRADING_ENGINE_LINKS = [
   { href: '/', label: 'Live Trading Terminal' },
-  { href: '/#markets', label: 'Crypto Pairs (BTC, ETH, SOL)' },
-  { href: '/#markets', label: 'Equities (RELIANCE, TCS, INFY)' },
-  { href: '/order-types#market', label: 'Market Execution' },
-  { href: '/order-types#limit', label: 'Limit Orders' },
-];
-
-const QUANT_ENGINE_LINKS = [
-  { href: '/skill-hub#indicators', label: 'SMA & EMA Crossover' },
-  { href: '/skill-hub#indicators', label: 'RSI Momentum Bot' },
-  { href: '/skill-hub#indicators', label: 'Bollinger Bands' },
+  { href: '/#markets', label: 'Crypto & Equities Feed' },
+  { href: '/order-types', label: 'Market & Limit Orders' },
   { href: '/order-types#stop-loss', label: 'Stop-Loss & Take-Profit' },
+  { href: '/skill-hub#indicators', label: 'SMA / EMA / RSI / Bollinger' },
 ];
 
-const ACCOUNT_LINKS = [
+const ACCOUNT_LEARN_LINKS = [
   { href: '/register', label: 'Free Demo Account' },
   { href: '/login', label: 'Sign In to Terminal' },
-  { href: '/portfolio', label: 'Paper Portfolio' },
-  { href: '/portfolio', label: 'Trade Passbook' },
-];
-
-const LEARN_SUPPORT_LINKS = [
-  { href: '/skill-hub', label: 'Skill Hub' },
-  { href: '/order-types', label: 'Order Types Manual' },
+  { href: '/skill-hub', label: 'Beginner Skill Hub' },
   { href: '/skill-hub#backtest-metrics', label: 'Backtesting Guide' },
-  { href: '/skill-hub#wallet-faq', label: 'Wallet FAQ' },
+  { href: '/skill-hub#wallet-faq', label: 'Wallet & Risk FAQ' },
 ];
 
-const PLATFORM_LINKS = [
+const WORKSPACE_ABOUT_LINKS = [
   { href: '/strategies', label: 'Algo Quant Studio' },
+  { href: '/portfolio', label: 'Paper Portfolio & Passbook' },
   { href: '/portfolio', label: 'Top Traders Leaderboard' },
   { href: '/admin', label: 'Admin Governance' },
-];
-
-const ABOUT_LINKS = [
-  { href: '/#features', label: 'Platform Features' },
-  { href: '/#algo-quant', label: 'Quantitative Engine' },
-  { href: '/skill-hub#wallet-faq', label: 'Zero Real-Money Risk' },
+  { href: '/#features', label: 'Platform Architecture' },
 ];
 
 /**
  * Smart hybrid footer:
  * - Hidden on /login and /register so auth cards remain uncluttered.
- * - Renders a slim 1-line workspace status strip for authenticated traders.
- * - Renders the social + quick-access bar, multi-section directory (Image 5),
- *   newsletter subscribe box, and full-width TradeForge architectural watermark on landing.
+ * - Slim 1-line status bar on authenticated trading workspaces.
+ * - On public landing: top social/QR strip + split 2-box ALOMA-inspired layout
+ *   (interactive 3D Developer Card on left + link directory & inline email bar on right)
+ *   above the full-width outlined TradeForge watermark.
  */
 export default function Footer() {
   const pathname = usePathname();
   const { isAuthenticated, loading } = useAuth();
   const [email, setEmail] = useState('');
   const [subscribed, setSubscribed] = useState(false);
+  const [tilt, setTilt] = useState({
+    rx: 0,
+    ry: 0,
+    gx: 50,
+    gy: 50,
+    active: false,
+  });
   const gradId = useId().replace(/:/g, '');
 
   if (loading || pathname === '/login' || pathname === '/register') {
@@ -70,6 +68,23 @@ export default function Footer() {
     if (!email.trim() || !email.includes('@')) return;
     setSubscribed(true);
     setEmail('');
+  };
+
+  const handleCardMouseMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width;
+    const y = (e.clientY - rect.top) / rect.height;
+    setTilt({
+      rx: (0.5 - y) * 9,
+      ry: (x - 0.5) * 11,
+      gx: x * 100,
+      gy: y * 100,
+      active: true,
+    });
+  };
+
+  const resetCardTilt = () => {
+    setTilt({ rx: 0, ry: 0, gx: 50, gy: 50, active: false });
   };
 
   if (isAuthenticated) {
@@ -87,7 +102,7 @@ export default function Footer() {
 
           <div className="flex flex-wrap items-center gap-4">
             <span className="hidden text-slate-500 md:inline">
-              No real-money execution · Educational &amp; backtesting use
+              No real-money execution · Built by Aman Puri
             </span>
             <div className="flex items-center gap-4">
               <Link href="/" className="transition hover:text-[#5ef316]">
@@ -115,11 +130,11 @@ export default function Footer() {
   return (
     <footer className="mt-20 border-t border-[#1e2024] bg-[#040506]">
       <div className="mx-auto max-w-[1440px] px-4 pb-10 pt-14 sm:px-6">
-        {/* Top Row (Image 5): Social Links + Quick Terminal QR Card */}
+        {/* Top Row: Social Icons + Quick Terminal QR Card */}
         <div className="flex flex-col items-start justify-between gap-6 border-b border-[#191b1e] pb-10 md:flex-row md:items-center">
           <div>
             <h3 className="text-base font-bold text-white">
-              Follow us &amp; explore code
+              Follow us &amp; explore source code
             </h3>
             <div className="mt-3 flex items-center gap-2.5">
               <a
@@ -154,7 +169,6 @@ export default function Footer() {
             href="/register"
             className="flex items-center gap-4 rounded-2xl border border-[#26282b] bg-[#0b0c0d] p-3.5 transition hover:border-[#5ef316]/50"
           >
-            {/* Geometric QR-Pattern Crest */}
             <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-white p-1.5">
               <svg viewBox="0 0 36 36" className="h-full w-full" aria-hidden="true">
                 <rect x="2" y="2" width="11" height="11" rx="2" stroke="#08090a" strokeWidth="2.5" fill="none" />
@@ -184,153 +198,222 @@ export default function Footer() {
           </Link>
         </div>
 
-        {/* Middle Directory Columns (Image 5 Style + Market Alert Subscribe Box) */}
-        <div className="mt-12 grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8">
-          {/* Col 1: Trading */}
-          <div className="border-t border-[#242629] pt-5 lg:col-span-3">
-            <h3 className="text-base font-medium tracking-tight text-slate-300">
-              Trading
-            </h3>
-            <div className="mt-4 text-[11px] font-medium text-slate-500">
-              Trading modes
-            </div>
-            <ul className="mt-2 space-y-2 font-mono text-xs text-slate-300">
-              {TRADING_MODE_LINKS.map((item) => (
-                <li key={item.label}>
-                  <Link
-                    href={item.href}
-                    className="transition hover:text-[#5ef316]"
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-
-            <div className="mt-5 text-[11px] font-medium text-slate-500">
-              Quant &amp; safety engine
-            </div>
-            <ul className="mt-2 space-y-2 font-mono text-xs text-slate-300">
-              {QUANT_ENGINE_LINKS.map((item) => (
-                <li key={item.label}>
-                  <Link
-                    href={item.href}
-                    className="transition hover:text-[#5ef316]"
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Col 2: Account + Learn & Support */}
-          <div className="border-t border-[#242629] pt-5 lg:col-span-3">
-            <h3 className="text-base font-medium tracking-tight text-slate-300">
-              Account
-            </h3>
-            <ul className="mt-4 space-y-2 font-mono text-xs text-slate-300">
-              {ACCOUNT_LINKS.map((item) => (
-                <li key={item.label}>
-                  <Link
-                    href={item.href}
-                    className="transition hover:text-[#5ef316]"
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-
-            <h3 className="mt-6 text-base font-medium tracking-tight text-slate-300">
-              Learn &amp; Support
-            </h3>
-            <ul className="mt-3 space-y-2 font-mono text-xs text-slate-300">
-              {LEARN_SUPPORT_LINKS.map((item) => (
-                <li key={item.label}>
-                  <Link
-                    href={item.href}
-                    className="transition hover:text-[#5ef316]"
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Col 3: Workspace & About */}
-          <div className="border-t border-[#242629] pt-5 lg:col-span-2">
-            <h3 className="text-base font-medium tracking-tight text-slate-300">
-              Workspace
-            </h3>
-            <ul className="mt-4 space-y-2 font-mono text-xs text-slate-300">
-              {PLATFORM_LINKS.map((item) => (
-                <li key={item.label}>
-                  <Link
-                    href={item.href}
-                    className="transition hover:text-[#5ef316]"
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-
-            <h3 className="mt-6 text-base font-medium tracking-tight text-slate-300">
-              About
-            </h3>
-            <ul className="mt-3 space-y-2 font-mono text-xs text-slate-300">
-              {ABOUT_LINKS.map((item) => (
-                <li key={item.label}>
-                  <Link
-                    href={item.href}
-                    className="transition hover:text-[#5ef316]"
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Col 4: Strategy & Market Alerts Subscribe Box */}
-          <div className="border-t border-[#242629] pt-5 lg:col-span-4">
-            <h3 className="text-base font-medium leading-snug tracking-tight text-slate-200">
-              Sign up for market alerts &amp; strategy updates
-            </h3>
-
-            <form onSubmit={handleSubscribe} className="mt-4 space-y-3">
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => {
-                  setEmail(e.target.value);
-                  if (subscribed) setSubscribed(false);
+        {/* ALOMA-Style Split 2-Box Architectural Footer: 3D Developer Card (Left) + Links Card (Right) */}
+        <div className="mt-10 grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
+          {/* LEFT BOX: Interactive 3D Parrot-Green Developer Card */}
+          <div
+            className="lg:col-span-4"
+            style={{ perspective: '950px' }}
+          >
+            <div
+              onMouseMove={handleCardMouseMove}
+              onMouseLeave={resetCardTilt}
+              style={{
+                transformStyle: 'preserve-3d',
+                transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg) translateY(${tilt.active ? -4 : 0}px)`,
+                transition: tilt.active
+                  ? 'transform 0.12s ease-out'
+                  : 'transform 0.4s ease-out',
+              }}
+              className="relative flex h-full flex-col justify-between overflow-hidden rounded-3xl bg-gradient-to-b from-[#5ef316] via-[#7fff42] to-[#cbff9c] p-6 text-[#08090a] shadow-[0_24px_60px_rgba(94,243,22,0.22)]"
+            >
+              {/* Dynamic Specular 3D Light Glare */}
+              <div
+                aria-hidden="true"
+                style={{
+                  opacity: tilt.active ? 1 : 0,
+                  background: `radial-gradient(circle at ${tilt.gx}% ${tilt.gy}%, rgba(255,255,255,0.45), transparent 55%)`,
                 }}
-                placeholder="Your email"
-                aria-label="Email address for market updates"
-                className="w-full rounded-lg border border-[#26282b] bg-[#08090a] px-4 py-3 font-mono text-xs text-slate-100 placeholder-slate-500 outline-none transition focus:border-[#5ef316]/70"
+                className="pointer-events-none absolute inset-0 transition-opacity duration-200"
               />
 
-              <div className="flex items-center justify-between gap-3">
-                <span className="font-mono text-[11px] text-[#5ef316]">
-                  {subscribed ? 'Subscribed! Alerts coming soon.' : ''}
+              {/* Top Brand + Creator Badge */}
+              <div
+                className="relative flex items-center justify-between gap-2"
+                style={{ transform: 'translateZ(20px)' }}
+              >
+                <div className="flex items-center gap-2">
+                  <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#08090a] text-[#5ef316]">
+                    <Activity className="h-4 w-4 stroke-[2.5]" />
+                  </div>
+                  <span className="text-base font-extrabold tracking-tight text-[#08090a]">
+                    TradeForge
+                  </span>
+                </div>
+                <span className="rounded-full bg-[#08090a] px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#5ef316]">
+                  Creator
                 </span>
+              </div>
+
+              {/* Center 3D Extruded Portrait Frame */}
+              <div
+                className="relative my-6 flex items-center gap-4 rounded-2xl border-2 border-[#08090a] bg-[#0c0d0f] p-3 text-white shadow-[0_16px_32px_rgba(0,0,0,0.45)]"
+                style={{ transform: 'translateZ(34px)' }}
+              >
+                <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl border-2 border-[#5ef316]/75 shadow-[0_0_20px_rgba(94,243,22,0.28)]">
+                  <Image
+                    src="/images/developer.jpg"
+                    alt="Aman Puri — Lead Developer of TradeForge"
+                    width={96}
+                    height={96}
+                    unoptimized
+                    className="h-full w-full object-cover object-top"
+                  />
+                </div>
+                <div className="min-w-0">
+                  <div className="truncate text-base font-extrabold tracking-tight text-white">
+                    Aman Puri
+                  </div>
+                  <div className="mt-0.5 font-mono text-[11px] font-semibold text-[#5ef316]">
+                    Full-Stack &amp; Quant Dev
+                  </div>
+                  <p className="mt-1.5 text-[11px] leading-snug text-slate-300">
+                    Next.js · Node.js · MongoDB · Redis · BullMQ
+                  </p>
+                </div>
+              </div>
+
+              {/* Bottom Tagline + 3D Tactile Developer Links */}
+              <div
+                className="relative space-y-3"
+                style={{ transform: 'translateZ(24px)' }}
+              >
+                <p className="text-xs font-semibold leading-relaxed text-[#08090a]/85">
+                  Engineered real-time market ticks, ACID paper wallet ledger &amp;
+                  automated backtesting from scratch.
+                </p>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <a
+                    href="https://github.com/AP-aman"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#08090a] px-3.5 py-2 text-xs font-bold text-white shadow-[0_4px_0_#1e2919] transition hover:-translate-y-0.5 hover:bg-[#16181b]"
+                  >
+                    <span>GitHub @AP-aman</span>
+                    <ArrowUpRight className="h-3.5 w-3.5 text-[#5ef316]" />
+                  </a>
+                  <a
+                    href="https://github.com/AP-aman/Trade-Forge"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 rounded-xl border border-[#08090a]/30 bg-black/10 px-3 py-2 text-xs font-bold text-[#08090a] transition hover:bg-[#08090a] hover:text-white"
+                  >
+                    <span>Source Repo</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" />
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* RIGHT BOX: Matte Carbon Link Directory + Floating Top-Right 3D Emblem + Email Bar */}
+          <div className="relative flex flex-col justify-between rounded-3xl border border-[#26282b] bg-[#121315] p-6 shadow-2xl sm:p-8 lg:col-span-8">
+            {/* Floating Rotated 3D Parrot-Green TradeForge Cube */}
+            <div
+              aria-hidden="true"
+              className="hidden h-14 w-14 rotate-12 items-center justify-center rounded-2xl border border-[#b5ff80]/60 bg-gradient-to-br from-[#5ef316] to-[#9eff6b] text-[#08090a] shadow-[0_16px_36px_rgba(94,243,22,0.35)] sm:absolute sm:-top-5 sm:right-6 sm:flex"
+            >
+              <Activity className="h-7 w-7 stroke-[2.5]" />
+            </div>
+
+            {/* 3 Organized Link Columns (Zero Wrapping Clutter) */}
+            <div className="grid grid-cols-1 gap-8 pr-0 sm:grid-cols-3 sm:pr-14">
+              <div>
+                <h3 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  Trading &amp; Engine
+                </h3>
+                <ul className="mt-3.5 space-y-2.5 text-sm font-semibold text-white">
+                  {TRADING_ENGINE_LINKS.map((item) => (
+                    <li key={item.label}>
+                      <Link
+                        href={item.href}
+                        className="transition hover:text-[#5ef316]"
+                      >
+                        {item.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div>
+                <h3 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  Account &amp; Learn
+                </h3>
+                <ul className="mt-3.5 space-y-2.5 text-sm font-semibold text-white">
+                  {ACCOUNT_LEARN_LINKS.map((item) => (
+                    <li key={item.label}>
+                      <Link
+                        href={item.href}
+                        className="transition hover:text-[#5ef316]"
+                      >
+                        {item.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div>
+                <h3 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  Workspace &amp; About
+                </h3>
+                <ul className="mt-3.5 space-y-2.5 text-sm font-semibold text-white">
+                  {WORKSPACE_ABOUT_LINKS.map((item) => (
+                    <li key={item.label}>
+                      <Link
+                        href={item.href}
+                        className="transition hover:text-[#5ef316]"
+                      >
+                        {item.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+
+            {/* Bottom Inside Card: Copyright + Combined Email Subscribe Pill */}
+            <div className="mt-8 flex flex-col items-start justify-between gap-4 border-t border-[#222427] pt-6 sm:flex-row sm:items-center">
+              <div className="space-y-0.5 font-mono text-xs text-slate-400">
+                <div>© {new Date().getFullYear()} TradeForge · Built by Aman Puri</div>
+                {subscribed && (
+                  <div className="text-[11px] text-[#5ef316]">
+                    Subscribed! Strategy alerts coming soon.
+                  </div>
+                )}
+              </div>
+
+              <form
+                onSubmit={handleSubscribe}
+                className="flex w-full items-center gap-1.5 rounded-xl border border-[#2a2c30] bg-[#08090a] p-1.5 transition focus-within:border-[#5ef316]/70 sm:w-auto"
+              >
+                <input
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    if (subscribed) setSubscribed(false);
+                  }}
+                  placeholder="Enter email address"
+                  aria-label="Email address for strategy updates"
+                  className="w-full bg-transparent px-3 py-1.5 font-mono text-xs text-white placeholder-slate-500 outline-none sm:w-48"
+                />
                 <button
                   type="submit"
-                  className="rounded-lg bg-[#5ef316] px-5 py-2.5 font-mono text-xs font-bold text-[#08090a] transition hover:bg-[#8bff4d]"
+                  className="shrink-0 rounded-lg bg-[#5ef316] px-4 py-1.5 font-mono text-xs font-bold text-[#08090a] transition hover:bg-[#8bff4d]"
                 >
                   Subscribe
                 </button>
-              </div>
-            </form>
+              </form>
+            </div>
           </div>
         </div>
 
         {/* Full-Width Giant Outlined Brand Watermark */}
-        <div className="my-12 overflow-hidden sm:my-16" aria-hidden="true">
+        <div className="my-12 overflow-hidden sm:my-14" aria-hidden="true">
           <svg
             viewBox="0 0 1160 190"
             className="h-auto w-full select-none"
@@ -360,7 +443,6 @@ export default function Footer() {
               </linearGradient>
             </defs>
 
-            {/* Outlined TradeForge Pulse Crest */}
             <rect
               x="8"
               y="26"
@@ -379,7 +461,6 @@ export default function Footer() {
               strokeLinejoin="round"
             />
 
-            {/* Giant Outlined Wordmark */}
             <text
               x="166"
               y="142"
