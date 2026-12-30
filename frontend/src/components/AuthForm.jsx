@@ -3,15 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import {
-  Activity,
-  ArrowRight,
-  Eye,
-  EyeOff,
-  Lock,
-  Mail,
-  User,
-} from 'lucide-react';
+import { Activity, Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 
 const API_BASE =
@@ -21,9 +13,9 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const OAUTH_ERROR_MESSAGES = {
   not_configured:
-    'Google Sign-In is not configured yet (add GOOGLE_CLIENT_ID & GOOGLE_CLIENT_SECRET in backend/.env).',
+    'Google Sign-In needs GOOGLE_CLIENT_ID & GOOGLE_CLIENT_SECRET in backend/.env.',
   cancelled: 'Google Sign-In was cancelled.',
-  invalid_state: 'Session verification expired. Please try Google Sign-In again.',
+  invalid_state: 'Session check expired. Please try Google Sign-In again.',
   auth_failed: 'Could not complete Google Sign-In. Please try again.',
 };
 
@@ -56,6 +48,7 @@ export default function AuthForm({ mode = 'login' }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [rememberMe, setRememberMe] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
 
   const [touched, setTouched] = useState({
@@ -153,198 +146,213 @@ export default function AuthForm({ mode = 'login' }) {
   };
 
   const inputClass = (hasErr) =>
-    `w-full rounded-xl border bg-[#0b0e14] py-2.5 pl-10 text-sm text-white placeholder-slate-500 outline-none transition ${
+    `w-full rounded-xl border bg-[#161b23] px-4 py-3 text-sm text-white placeholder-slate-500 outline-none transition ${
       hasErr
         ? 'border-[#ef5350] focus:border-[#ef5350] focus:ring-2 focus:ring-[#ef5350]/20'
-        : 'border-[#253047] focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20'
+        : 'border-[#253042] focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20'
     }`;
 
   return (
-    <div className="relative mx-auto my-12 max-w-[420px]">
+    <div className="relative mx-auto my-8 max-w-[430px]">
+      {/* Outer dark emerald aura matching TradeForge palette */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -inset-1 rounded-3xl bg-gradient-to-b from-emerald-500/20 via-sky-500/5 to-transparent blur-xl"
+        className="pointer-events-none absolute -inset-3 rounded-[28px] bg-emerald-500/10 blur-2xl"
       />
 
-      <div className="relative overflow-hidden rounded-2xl border border-[#222d42] bg-[#111622]/95 p-7 shadow-2xl backdrop-blur">
+      <div className="relative overflow-hidden rounded-2xl border border-[#222c3c] bg-[#0e1218] shadow-2xl">
+        {/* Vertical emerald aurora rays fading seamlessly into dark surface */}
         <div
           aria-hidden="true"
-          className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-emerald-400/70 to-transparent"
+          className="pointer-events-none absolute inset-x-0 top-0 h-44"
+          style={{
+            background:
+              'linear-gradient(180deg, rgba(16,185,129,0.24) 0%, rgba(16,185,129,0.06) 55%, rgba(14,18,24,0) 100%), repeating-linear-gradient(90deg, rgba(16,185,129,0.14) 0px, rgba(16,185,129,0.02) 10px, rgba(52,211,153,0.18) 18px, rgba(14,18,24,0) 34px)',
+            WebkitMaskImage:
+              'linear-gradient(180deg, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.5) 55%, rgba(0,0,0,0) 100%)',
+            maskImage:
+              'linear-gradient(180deg, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.5) 55%, rgba(0,0,0,0) 100%)',
+          }}
         />
 
-        <div className="mb-6 text-center">
-          <div className="mx-auto mb-3.5 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-400/20 to-emerald-600/10 text-emerald-400 ring-1 ring-emerald-400/30 shadow-lg shadow-emerald-950/50">
-            <Activity className="h-5 w-5" />
+        <div className="relative px-7 pb-7 pt-9">
+          {/* Top Brand Lockup & Welcome Heading */}
+          <div className="mb-6 text-center">
+            <div className="mb-3.5 inline-flex items-center justify-center gap-2.5">
+              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-emerald-400 to-emerald-600 text-slate-950 shadow-md shadow-emerald-500/30">
+                <Activity className="h-4 w-4 stroke-[2.5]" />
+              </div>
+              <span className="text-lg font-bold tracking-tight text-white">
+                Trade<span className="text-emerald-400">Forge</span>
+              </span>
+            </div>
+
+            <h1 className="text-2xl font-bold tracking-tight text-white">
+              {isRegister ? 'Create Account' : 'Welcome Back'}
+            </h1>
+            <p className="mt-1.5 text-xs text-slate-400">
+              {isRegister
+                ? 'Start paper trading with ₹1,00,000 virtual capital'
+                : 'Please enter your details to access dashboard'}
+            </p>
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-white">
-            {isRegister ? 'Create your account' : 'Welcome back'}
-          </h1>
-          <p className="mt-1 text-xs text-slate-400">
-            {isRegister
-              ? 'Start trading with ₹1,00,000 virtual capital'
-              : 'Sign in to open your TradeForge terminal'}
-          </p>
 
-          <div className="mt-5 grid grid-cols-2 gap-1 rounded-xl border border-[#1d2638] bg-[#0b0e14] p-1 text-xs font-semibold">
-            <Link
-              href="/login"
-              className={`rounded-lg py-2 transition ${
-                !isRegister
-                  ? 'bg-[#1a2335] text-white shadow-sm ring-1 ring-[#2b3954]'
-                  : 'text-slate-400 hover:text-slate-200'
-              }`}
-            >
-              Login
-            </Link>
-            <Link
-              href="/register"
-              className={`rounded-lg py-2 transition ${
-                isRegister
-                  ? 'bg-[#1a2335] text-white shadow-sm ring-1 ring-[#2b3954]'
-                  : 'text-slate-400 hover:text-slate-200'
-              }`}
-            >
-              Sign up
-            </Link>
+          {/* Google OAuth Button */}
+          <button
+            type="button"
+            onClick={handleGoogleLogin}
+            className="flex w-full items-center justify-center gap-2.5 rounded-xl border border-[#263042] bg-[#161b23] py-2.5 text-sm font-medium text-white transition hover:border-emerald-500/40 hover:bg-[#1b222c]"
+          >
+            <GoogleIcon />
+            <span>Continue with Google</span>
+          </button>
+
+          <div className="my-5 flex items-center gap-3 text-xs text-slate-500">
+            <div className="h-px flex-1 bg-[#1e2633]" />
+            <span>Or</span>
+            <div className="h-px flex-1 bg-[#1e2633]" />
           </div>
-        </div>
 
-        {/* Google OAuth Button */}
-        <button
-          type="button"
-          onClick={handleGoogleLogin}
-          className="flex w-full items-center justify-center gap-2.5 rounded-xl border border-[#2a364f] bg-[#161d2d] py-2.5 text-sm font-semibold text-white transition hover:border-slate-500 hover:bg-[#1b2438]"
-        >
-          <GoogleIcon />
-          <span>Continue with Google</span>
-        </button>
-
-        <div className="my-5 flex items-center gap-3 text-[11px] uppercase tracking-wider text-slate-500">
-          <div className="h-px flex-1 bg-[#1f293d]" />
-          <span>OR</span>
-          <div className="h-px flex-1 bg-[#1f293d]" />
-        </div>
-
-        <form noValidate onSubmit={handleSubmit} className="space-y-4">
-          {isRegister && (
-            <div>
-              <label
-                className={`mb-1.5 block text-xs font-medium transition ${
-                  errors.name ? 'text-[#ef5350]' : 'text-slate-300'
-                }`}
-              >
-                Full Name
-              </label>
-              <div className="relative">
-                <User
-                  className={`pointer-events-none absolute left-3.5 top-3 h-4 w-4 ${
-                    errors.name ? 'text-[#ef5350]' : 'text-slate-500'
+          <form noValidate onSubmit={handleSubmit} className="space-y-4">
+            {isRegister && (
+              <div>
+                <label
+                  className={`mb-1.5 block text-xs font-medium transition ${
+                    errors.name ? 'text-[#ef5350]' : 'text-slate-200'
                   }`}
-                />
+                >
+                  Full Name <span className="text-[#ef5350]">*</span>
+                </label>
                 <input
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   onBlur={() => setTouched((t) => ({ ...t, name: true }))}
-                  placeholder="Aman Puri"
-                  className={`${inputClass(Boolean(errors.name))} pr-3.5`}
+                  placeholder="Enter Full Name"
+                  className={inputClass(Boolean(errors.name))}
                 />
+                {errors.name && (
+                  <p className="mt-1.5 text-xs text-[#ef5350]">{errors.name}</p>
+                )}
               </div>
-              {errors.name && (
-                <p className="mt-1.5 text-xs text-[#ef5350]">{errors.name}</p>
-              )}
-            </div>
-          )}
+            )}
 
-          <div>
-            <label
-              className={`mb-1.5 block text-xs font-medium transition ${
-                errors.email ? 'text-[#ef5350]' : 'text-slate-300'
-              }`}
-            >
-              Your Email Address
-            </label>
-            <div className="relative">
-              <Mail
-                className={`pointer-events-none absolute left-3.5 top-3 h-4 w-4 ${
-                  errors.email ? 'text-[#ef5350]' : 'text-slate-500'
+            <div>
+              <label
+                className={`mb-1.5 block text-xs font-medium transition ${
+                  errors.email ? 'text-[#ef5350]' : 'text-slate-200'
                 }`}
-              />
+              >
+                E-mail Address <span className="text-[#ef5350]">*</span>
+              </label>
               <input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 onBlur={() => setTouched((t) => ({ ...t, email: true }))}
-                placeholder="trader@tradeforge.dev"
-                className={`${inputClass(Boolean(errors.email))} pr-3.5`}
+                placeholder="Enter Email ID"
+                className={inputClass(Boolean(errors.email))}
               />
+              {errors.email && (
+                <p className="mt-1.5 text-xs text-[#ef5350]">{errors.email}</p>
+              )}
             </div>
-            {errors.email && (
-              <p className="mt-1.5 text-xs text-[#ef5350]">{errors.email}</p>
-            )}
-          </div>
 
-          <div>
-            <label
-              className={`mb-1.5 block text-xs font-medium transition ${
-                errors.password ? 'text-[#ef5350]' : 'text-slate-300'
-              }`}
-            >
-              Password
-            </label>
-            <div className="relative">
-              <Lock
-                className={`pointer-events-none absolute left-3.5 top-3 h-4 w-4 ${
-                  errors.password ? 'text-[#ef5350]' : 'text-slate-500'
+            <div>
+              <label
+                className={`mb-1.5 block text-xs font-medium transition ${
+                  errors.password ? 'text-[#ef5350]' : 'text-slate-200'
                 }`}
-              />
-              <input
-                type={showPassword ? 'text' : 'password'}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                onBlur={() => setTouched((t) => ({ ...t, password: true }))}
-                placeholder={isRegister ? 'Min 8 characters' : '••••••••'}
-                className={`${inputClass(Boolean(errors.password))} pr-10`}
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword((prev) => !prev)}
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
-                className="absolute right-3 top-2.5 rounded-md p-1 text-slate-400 transition hover:text-slate-200"
               >
-                {showPassword ? (
-                  <EyeOff className="h-4 w-4" />
-                ) : (
-                  <Eye className="h-4 w-4" />
-                )}
-              </button>
+                Password <span className="text-[#ef5350]">*</span>
+              </label>
+              <div className="relative">
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  onBlur={() => setTouched((t) => ({ ...t, password: true }))}
+                  placeholder="Enter Password"
+                  className={`${inputClass(Boolean(errors.password))} pr-11`}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  className="absolute right-3 top-3 rounded-md p-0.5 text-slate-400 transition hover:text-slate-200"
+                >
+                  {showPassword ? (
+                    <Eye className="h-4 w-4" />
+                  ) : (
+                    <EyeOff className="h-4 w-4" />
+                  )}
+                </button>
+              </div>
+              {errors.password && (
+                <p className="mt-1.5 text-xs text-[#ef5350]">
+                  {errors.password}
+                </p>
+              )}
             </div>
-            {errors.password && (
-              <p className="mt-1.5 text-xs text-[#ef5350]">{errors.password}</p>
+
+            <div className="flex items-center justify-between pt-0.5 text-xs">
+              <label className="inline-flex cursor-pointer items-center gap-2 text-slate-300">
+                <input
+                  type="checkbox"
+                  checked={rememberMe}
+                  onChange={(e) => setRememberMe(e.target.checked)}
+                  className="h-3.5 w-3.5 rounded border-[#2d384b] bg-[#161b23] accent-emerald-500"
+                />
+                <span>Remember me</span>
+              </label>
+              <span className="text-[11px] text-slate-500">
+                Paper Account · ₹1,00,000
+              </span>
+            </div>
+
+            {serverError && (
+              <div className="rounded-xl border border-[#ef5350]/40 bg-[#ef5350]/10 px-3.5 py-2.5 text-xs text-[#ef5350]">
+                {serverError}
+              </div>
             )}
-          </div>
 
-          {serverError && (
-            <div className="rounded-xl border border-[#ef5350]/40 bg-[#ef5350]/10 px-3.5 py-2.5 text-xs text-[#ef5350]">
-              {serverError}
-            </div>
-          )}
-
-          <button
-            type="submit"
-            disabled={submitting}
-            className="mt-1 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-400 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/20 transition hover:from-emerald-400 hover:to-emerald-300 disabled:opacity-50"
-          >
-            <span>
+            <button
+              type="submit"
+              disabled={submitting}
+              className="w-full rounded-xl bg-gradient-to-r from-[#0fa958] to-[#1cc96e] py-3 text-sm font-semibold text-white shadow-lg shadow-emerald-500/20 transition hover:from-[#12b862] hover:to-[#24d878] disabled:opacity-50"
+            >
               {submitting
-                ? 'Signing in...'
+                ? 'Please wait...'
                 : isRegister
-                  ? 'Get Started'
-                  : 'Sign In'}
-            </span>
-            {!submitting && <ArrowRight className="h-4 w-4" />}
-          </button>
-        </form>
+                  ? 'Sign Up'
+                  : 'Sign in'}
+            </button>
+          </form>
+
+          <p className="mt-5 text-center text-xs text-slate-400">
+            {isRegister ? (
+              <>
+                Already have an account?{' '}
+                <Link
+                  href="/login"
+                  className="font-semibold text-emerald-400 hover:text-emerald-300"
+                >
+                  Sign in
+                </Link>
+              </>
+            ) : (
+              <>
+                Don&apos;t have an account yet?{' '}
+                <Link
+                  href="/register"
+                  className="font-semibold text-emerald-400 hover:text-emerald-300"
+                >
+                  Sign Up
+                </Link>
+              </>
+            )}
+          </p>
+        </div>
       </div>
     </div>
   );
