@@ -241,7 +241,7 @@ export default function TerminalWorkspace() {
           {activeTab === 'alerts' ? (
             notifications.length === 0 ? (
               <p className="py-4 text-center text-xs text-slate-400">
-                No BullMQ execution alerts yet. Place a trade to see real-time post-trade notifications.
+                No execution alerts yet. Place a trade to see real-time order updates.
               </p>
             ) : (
               <div className="space-y-2">
