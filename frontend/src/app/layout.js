@@ -1,6 +1,7 @@
 import './globals.css';
 import { AuthProvider } from '@/context/AuthContext';
 import Navbar from '@/components/Navbar';
+import Footer from '@/components/Footer';
 
 export const metadata = {
   title: 'TradeForge — Algorithmic Paper Trading & Backtesting Terminal',
@@ -18,6 +19,7 @@ export default function RootLayout({ children }) {
             <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-4 sm:px-6">
               {children}
             </main>
+            <Footer />
           </div>
         </AuthProvider>
       </body>
