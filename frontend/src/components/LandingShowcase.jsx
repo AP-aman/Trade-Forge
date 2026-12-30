@@ -32,10 +32,10 @@ export default function LandingShowcase() {
 
   return (
     <div className="space-y-16 pb-12">
-      {/* Live Market Ticker Strip (Groww-inspired) */}
+      {/* Live Market Ticker Strip (Obsidian Matte) */}
       <section
         id="markets"
-        className="overflow-x-auto border-y border-[#1f293d] bg-[#0d121c]/80 py-2.5"
+        className="overflow-x-auto rounded-xl border border-[#1d2532] bg-[#0b0f14]/90 py-2.5"
       >
         <div className="mx-auto flex min-w-max items-center justify-center gap-6 px-4 text-xs">
           {priceList.length === 0 ? (
@@ -72,178 +72,185 @@ export default function LandingShowcase() {
         </div>
       </section>
 
-      {/* Editorial Hero Section (Groww CTA clarity + Zerodha multi-screen showcase) */}
-      <section className="mx-auto max-w-5xl pt-6 text-center">
-        <h1 className="text-4xl font-extrabold tracking-tight text-white sm:text-6xl">
-          Forge your market edge.
-        </h1>
+      {/* Editorial Hero with Emerald Aurora Rays */}
+      <section className="relative mx-auto max-w-5xl overflow-hidden rounded-3xl border border-[#1f2937] bg-[#0e1218]/90 px-6 pb-12 pt-12 text-center shadow-2xl">
+        <div
+          aria-hidden="true"
+          className="aurora-rays pointer-events-none absolute inset-x-0 top-0 h-56"
+        />
 
-        <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-base">
-          Trade crypto &amp; equities in real time, test strategies on historical
-          charts, and automate your trades — starting with{' '}
-          <span className="font-semibold text-white">₹1,00,000</span> virtual
-          capital.
-        </p>
+        <div className="relative">
+          <h1 className="text-4xl font-extrabold tracking-tight text-white sm:text-6xl">
+            Forge your market edge.
+          </h1>
 
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-          <Link
-            href="/register"
-            className="inline-flex items-center gap-2 rounded-full bg-emerald-500 px-7 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/20 transition hover:bg-emerald-400"
-          >
-            Get started
-            <ArrowRight className="h-4 w-4" />
-          </Link>
+          <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-base">
+            Trade crypto &amp; equities in real time, test strategies on
+            historical charts, and automate your trades — starting with{' '}
+            <span className="font-semibold text-white">₹1,00,000</span> virtual
+            capital.
+          </p>
 
-          <Link
-            href="/login"
-            className="inline-flex items-center gap-2 rounded-full border border-[#2a3852] bg-[#131926] px-7 py-3 text-sm font-semibold text-slate-200 transition hover:border-slate-500 hover:text-white"
-          >
-            Login to Terminal
-          </Link>
-        </div>
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <Link
+              href="/register"
+              className="tf-btn-emerald inline-flex items-center gap-2 rounded-full px-7 py-3 text-sm"
+            >
+              Get started
+              <ArrowRight className="h-4 w-4" />
+            </Link>
 
-        {/* Staggered Multi-Panel Product Showcase (Zerodha-inspired collage) */}
-        <div className="relative mx-auto mt-14 grid max-w-5xl grid-cols-1 items-center gap-4 md:grid-cols-12">
-          {/* Left Panel: Portfolio Preview */}
-          <div className="rounded-2xl border border-[#1f293d] bg-[#111622] p-4 text-left shadow-xl md:col-span-3 md:translate-y-4">
-            <div className="flex items-center justify-between text-[11px] text-slate-400">
-              <span>Paper Portfolio</span>
-              <Wallet className="h-3.5 w-3.5 text-emerald-400" />
-            </div>
-            <div className="tabular-nums mt-2 text-xl font-bold text-white">
-              ₹1,14,280.50
-            </div>
-            <div className="mt-0.5 text-[11px] font-semibold text-emerald-400">
-              +14.28% Overall ROI
-            </div>
-            <div className="mt-4 space-y-2 border-t border-[#1f293d] pt-3 text-[11px]">
-              <div className="flex justify-between">
-                <span className="text-slate-300">BTCUSDT</span>
-                <span className="tabular-nums text-emerald-400">+₹8,420</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-slate-300">RELIANCE</span>
-                <span className="tabular-nums text-emerald-400">+₹3,910</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-slate-300">ETHUSDT</span>
-                <span className="tabular-nums text-emerald-400">+₹1,950</span>
-              </div>
-            </div>
+            <Link
+              href="/login"
+              className="inline-flex items-center gap-2 rounded-full border border-[#263042] bg-[#161b23] px-7 py-3 text-sm font-semibold text-slate-200 transition hover:border-emerald-500/40 hover:text-white"
+            >
+              Login to Terminal
+            </Link>
           </div>
 
-          {/* Center Panel: Terminal & TradingView Chart Preview */}
-          <div className="rounded-2xl border border-emerald-500/30 bg-[#0d121c] p-5 text-left shadow-2xl shadow-emerald-950/30 md:col-span-6">
-            <div className="flex items-center justify-between border-b border-[#1f293d] pb-3">
-              <div className="flex items-center gap-2">
-                <CandlestickChart className="h-4 w-4 text-emerald-400" />
-                <span className="text-xs font-bold text-white">
-                  BTCUSDT · Live Terminal
-                </span>
-                <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300">
-                  LIVE
-                </span>
+          {/* Staggered Multi-Panel Product Showcase */}
+          <div className="relative mx-auto mt-12 grid max-w-4xl grid-cols-1 items-center gap-4 md:grid-cols-12">
+            {/* Left Panel: Portfolio Preview */}
+            <div className="tf-card-inner p-4 text-left shadow-xl md:col-span-3 md:translate-y-4">
+              <div className="flex items-center justify-between text-[11px] text-slate-400">
+                <span>Paper Portfolio</span>
+                <Wallet className="h-3.5 w-3.5 text-emerald-400" />
               </div>
-              <div className="flex gap-1.5">
-                <span className="rounded bg-emerald-500 px-2 py-0.5 text-[10px] font-bold text-slate-950">
-                  BUY
-                </span>
-                <span className="rounded bg-rose-500/20 px-2 py-0.5 text-[10px] font-bold text-rose-300">
-                  SELL
-                </span>
+              <div className="tabular-nums mt-2 text-xl font-bold text-white">
+                ₹1,14,280.50
               </div>
-            </div>
-
-            <div className="mt-4 rounded-xl border border-[#1a2234] bg-[#0b0e14] p-3">
-              <svg
-                viewBox="0 0 240 120"
-                className="h-32 w-full"
-                aria-label="Trading candlestick preview"
-              >
-                <line
-                  x1="0"
-                  y1="30"
-                  x2="240"
-                  y2="30"
-                  stroke="#182032"
-                  strokeDasharray="3 3"
-                />
-                <line
-                  x1="0"
-                  y1="65"
-                  x2="240"
-                  y2="65"
-                  stroke="#182032"
-                  strokeDasharray="3 3"
-                />
-                <line
-                  x1="0"
-                  y1="100"
-                  x2="240"
-                  y2="100"
-                  stroke="#182032"
-                  strokeDasharray="3 3"
-                />
-                {PREVIEW_CANDLES.map((c) => {
-                  const color = c.bull ? '#10b981' : '#f43f5e';
-                  return (
-                    <g key={c.x}>
-                      <line
-                        x1={c.x}
-                        y1={Math.max(4, c.yTop - 8)}
-                        x2={c.x}
-                        y2={Math.min(116, c.yBot + 8)}
-                        stroke={color}
-                        strokeWidth="1.5"
-                      />
-                      <rect
-                        x={c.x - 4}
-                        y={c.yTop}
-                        width="8"
-                        height={c.yBot - c.yTop}
-                        rx="1.5"
-                        fill={color}
-                      />
-                    </g>
-                  );
-                })}
-              </svg>
-            </div>
-
-            <div className="mt-3 flex items-center justify-between text-[11px] text-slate-400">
-              <span>Order Types: Market · Limit · Stop-Loss · Take-Profit</span>
-              <span className="text-emerald-400">Instant Execution</span>
-            </div>
-          </div>
-
-          {/* Right Panel: Quant Backtest Preview */}
-          <div className="rounded-2xl border border-[#1f293d] bg-[#111622] p-4 text-left shadow-xl md:col-span-3 md:translate-y-4">
-            <div className="flex items-center justify-between text-[11px] text-slate-400">
-              <span>Algo Studio</span>
-              <Bot className="h-3.5 w-3.5 text-sky-400" />
-            </div>
-            <div className="mt-1.5 text-xs font-bold text-white">
-              BTC Golden Cross
-            </div>
-            <div className="mt-2 grid grid-cols-2 gap-2 text-[11px]">
-              <div className="rounded-lg bg-[#0d121c] p-2">
-                <div className="text-slate-400">ROI</div>
-                <div className="tabular-nums font-bold text-emerald-400">
-                  +18.4%
+              <div className="mt-0.5 text-[11px] font-semibold text-emerald-400">
+                +14.28% Overall ROI
+              </div>
+              <div className="mt-4 space-y-2 border-t border-[#232c3b] pt-3 text-[11px]">
+                <div className="flex justify-between">
+                  <span className="text-slate-300">BTCUSDT</span>
+                  <span className="tabular-nums text-emerald-400">+₹8,420</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-slate-300">RELIANCE</span>
+                  <span className="tabular-nums text-emerald-400">+₹3,910</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-slate-300">ETHUSDT</span>
+                  <span className="tabular-nums text-emerald-400">+₹1,950</span>
                 </div>
               </div>
-              <div className="rounded-lg bg-[#0d121c] p-2">
-                <div className="text-slate-400">Sharpe</div>
-                <div className="tabular-nums font-bold text-sky-400">1.94</div>
+            </div>
+
+            {/* Center Panel: Terminal & Candlestick Preview */}
+            <div className="rounded-2xl border border-emerald-500/35 bg-[#0b0f14] p-5 text-left shadow-2xl shadow-emerald-950/40 md:col-span-6">
+              <div className="flex items-center justify-between border-b border-[#1d2532] pb-3">
+                <div className="flex items-center gap-2">
+                  <CandlestickChart className="h-4 w-4 text-emerald-400" />
+                  <span className="text-xs font-bold text-white">
+                    BTCUSDT · Live Terminal
+                  </span>
+                  <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300">
+                    LIVE
+                  </span>
+                </div>
+                <div className="flex gap-1.5">
+                  <span className="rounded bg-gradient-to-r from-[#0fa958] to-[#1cc96e] px-2 py-0.5 text-[10px] font-bold text-white">
+                    BUY
+                  </span>
+                  <span className="rounded bg-rose-500/20 px-2 py-0.5 text-[10px] font-bold text-rose-300">
+                    SELL
+                  </span>
+                </div>
               </div>
-              <div className="rounded-lg bg-[#0d121c] p-2">
-                <div className="text-slate-400">Win Rate</div>
-                <div className="tabular-nums font-bold text-white">68.0%</div>
+
+              <div className="mt-4 rounded-xl border border-[#1a222d] bg-[#070a0e] p-3">
+                <svg
+                  viewBox="0 0 240 120"
+                  className="h-32 w-full"
+                  aria-label="Trading candlestick preview"
+                >
+                  <line
+                    x1="0"
+                    y1="30"
+                    x2="240"
+                    y2="30"
+                    stroke="#171f2b"
+                    strokeDasharray="3 3"
+                  />
+                  <line
+                    x1="0"
+                    y1="65"
+                    x2="240"
+                    y2="65"
+                    stroke="#171f2b"
+                    strokeDasharray="3 3"
+                  />
+                  <line
+                    x1="0"
+                    y1="100"
+                    x2="240"
+                    y2="100"
+                    stroke="#171f2b"
+                    strokeDasharray="3 3"
+                  />
+                  {PREVIEW_CANDLES.map((c) => {
+                    const color = c.bull ? '#10b981' : '#f43f5e';
+                    return (
+                      <g key={c.x}>
+                        <line
+                          x1={c.x}
+                          y1={Math.max(4, c.yTop - 8)}
+                          x2={c.x}
+                          y2={Math.min(116, c.yBot + 8)}
+                          stroke={color}
+                          strokeWidth="1.5"
+                        />
+                        <rect
+                          x={c.x - 4}
+                          y={c.yTop}
+                          width="8"
+                          height={c.yBot - c.yTop}
+                          rx="1.5"
+                          fill={color}
+                        />
+                      </g>
+                    );
+                  })}
+                </svg>
               </div>
-              <div className="rounded-lg bg-[#0d121c] p-2">
-                <div className="text-slate-400">Drawdown</div>
-                <div className="tabular-nums font-bold text-rose-400">
-                  -4.1%
+
+              <div className="mt-3 flex items-center justify-between text-[11px] text-slate-400">
+                <span>Order Types: Market · Limit · Stop-Loss · Take-Profit</span>
+                <span className="text-emerald-400">Instant Execution</span>
+              </div>
+            </div>
+
+            {/* Right Panel: Quant Backtest Preview */}
+            <div className="tf-card-inner p-4 text-left shadow-xl md:col-span-3 md:translate-y-4">
+              <div className="flex items-center justify-between text-[11px] text-slate-400">
+                <span>Algo Studio</span>
+                <Bot className="h-3.5 w-3.5 text-emerald-400" />
+              </div>
+              <div className="mt-1.5 text-xs font-bold text-white">
+                BTC Golden Cross
+              </div>
+              <div className="mt-2 grid grid-cols-2 gap-2 text-[11px]">
+                <div className="rounded-lg bg-[#0b0f14] p-2">
+                  <div className="text-slate-400">ROI</div>
+                  <div className="tabular-nums font-bold text-emerald-400">
+                    +18.4%
+                  </div>
+                </div>
+                <div className="rounded-lg bg-[#0b0f14] p-2">
+                  <div className="text-slate-400">Sharpe</div>
+                  <div className="tabular-nums font-bold text-sky-400">1.94</div>
+                </div>
+                <div className="rounded-lg bg-[#0b0f14] p-2">
+                  <div className="text-slate-400">Win Rate</div>
+                  <div className="tabular-nums font-bold text-white">68.0%</div>
+                </div>
+                <div className="rounded-lg bg-[#0b0f14] p-2">
+                  <div className="text-slate-400">Drawdown</div>
+                  <div className="tabular-nums font-bold text-rose-400">
+                    -4.1%
+                  </div>
                 </div>
               </div>
             </div>
@@ -254,9 +261,11 @@ export default function LandingShowcase() {
       {/* 4 Key Capability Pillars */}
       <section id="features" className="mx-auto max-w-5xl">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-xl border border-[#1f293d] bg-[#111622] p-5">
-            <TrendingUp className="h-5 w-5 text-emerald-400" />
-            <h2 className="mt-3 text-sm font-bold text-white">
+          <div className="tf-card p-5 transition hover:border-emerald-500/35">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400 ring-1 ring-emerald-500/30">
+              <TrendingUp className="h-4 w-4" />
+            </div>
+            <h2 className="mt-3.5 text-sm font-bold text-white">
               Live Market Prices
             </h2>
             <p className="mt-1 text-xs leading-relaxed text-slate-400">
@@ -265,23 +274,27 @@ export default function LandingShowcase() {
             </p>
           </div>
 
-          <div className="rounded-xl border border-[#1f293d] bg-[#111622] p-5">
-            <Layers className="h-5 w-5 text-sky-400" />
-            <h2 className="mt-3 text-sm font-bold text-white">
+          <div className="tf-card p-5 transition hover:border-emerald-500/35">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400 ring-1 ring-emerald-500/30">
+              <Layers className="h-4 w-4" />
+            </div>
+            <h2 className="mt-3.5 text-sm font-bold text-white">
               Protected Virtual Wallet
             </h2>
             <p className="mt-1 text-xs leading-relaxed text-slate-400">
               Exact balance tracking, live P&amp;L analytics, and a complete
-              immutable trade passbook.
+              trade history passbook.
             </p>
           </div>
 
           <div
             id="algo-quant"
-            className="rounded-xl border border-[#1f293d] bg-[#111622] p-5"
+            className="tf-card p-5 transition hover:border-emerald-500/35"
           >
-            <LineChart className="h-5 w-5 text-amber-400" />
-            <h2 className="mt-3 text-sm font-bold text-white">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400 ring-1 ring-emerald-500/30">
+              <LineChart className="h-4 w-4" />
+            </div>
+            <h2 className="mt-3.5 text-sm font-bold text-white">
               Strategy Backtesting
             </h2>
             <p className="mt-1 text-xs leading-relaxed text-slate-400">
@@ -290,9 +303,11 @@ export default function LandingShowcase() {
             </p>
           </div>
 
-          <div className="rounded-xl border border-[#1f293d] bg-[#111622] p-5">
-            <Bot className="h-5 w-5 text-emerald-400" />
-            <h2 className="mt-3 text-sm font-bold text-white">
+          <div className="tf-card p-5 transition hover:border-emerald-500/35">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400 ring-1 ring-emerald-500/30">
+              <Bot className="h-4 w-4" />
+            </div>
+            <h2 className="mt-3.5 text-sm font-bold text-white">
               1-Click Auto Trading
             </h2>
             <p className="mt-1 text-xs leading-relaxed text-slate-400">

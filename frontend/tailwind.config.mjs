@@ -8,11 +8,11 @@ const config = {
     extend: {
       colors: {
         terminal: {
-          bg: '#0b0e14',
-          surface: '#111622',
-          panel: '#151b28',
-          border: '#1f293d',
-          muted: '#8492a6',
+          bg: '#070a0e',
+          surface: '#0e1218',
+          panel: '#161b23',
+          border: '#222c3c',
+          muted: '#8b96a8',
         },
       },
       fontFamily: {

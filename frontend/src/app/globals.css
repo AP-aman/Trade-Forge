@@ -7,8 +7,14 @@
 }
 
 body {
-  background-color: #0b0e14;
-  color: #e6edf3;
+  background-color: #070a0e;
+  background-image: radial-gradient(
+    ellipse 70% 40% at 50% -10%,
+    rgba(16, 185, 129, 0.12),
+    transparent 70%
+  );
+  background-repeat: no-repeat;
+  color: #edf2f7;
   font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
   -webkit-font-smoothing: antialiased;
 }
@@ -17,21 +23,65 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Custom slim dark scrollbar */
+/* Emerald aurora vertical light-rays matching the Auth Card motif */
+.aurora-rays {
+  background:
+    linear-gradient(
+      180deg,
+      rgba(16, 185, 129, 0.24) 0%,
+      rgba(16, 185, 129, 0.06) 55%,
+      rgba(14, 18, 24, 0) 100%
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(16, 185, 129, 0.14) 0px,
+      rgba(16, 185, 129, 0.02) 10px,
+      rgba(52, 211, 153, 0.18) 18px,
+      rgba(14, 18, 24, 0) 34px
+    );
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.95) 0%,
+    rgba(0, 0, 0, 0.5) 55%,
+    rgba(0, 0, 0, 0) 100%
+  );
+  mask-image: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.95) 0%,
+    rgba(0, 0, 0, 0.5) 55%,
+    rgba(0, 0, 0, 0) 100%
+  );
+}
+
+@layer components {
+  .tf-card {
+    @apply rounded-2xl border border-[#222c3c] bg-[#0e1218]/95 shadow-xl;
+  }
+
+  .tf-card-inner {
+    @apply rounded-xl border border-[#253042] bg-[#161b23];
+  }
+
+  .tf-btn-emerald {
+    @apply rounded-xl bg-gradient-to-r from-[#0fa958] to-[#1cc96e] font-semibold text-white shadow-lg shadow-emerald-500/20 transition hover:from-[#12b862] hover:to-[#24d878] disabled:opacity-50;
+  }
+}
+
+/* Custom slim obsidian scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #0b0e14;
+  background: #070a0e;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #253047;
+  background: #222c3c;
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #364566;
+  background: #304056;
 }
