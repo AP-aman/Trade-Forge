@@ -7,12 +7,25 @@ const config = {
   theme: {
     extend: {
       colors: {
+        emerald: {
+          50: '#f3ffe8',
+          100: '#e2ffc8',
+          200: '#c2ff8f',
+          300: '#8bff4d',
+          400: '#5ef316',
+          500: '#49d80c',
+          600: '#36b505',
+          700: '#258204',
+          800: '#1b5e05',
+          900: '#133d06',
+          950: '#071c02',
+        },
         terminal: {
-          bg: '#070a0e',
-          surface: '#0e1218',
-          panel: '#161b23',
-          border: '#222c3c',
-          muted: '#8b96a8',
+          bg: '#08090a',
+          surface: '#121315',
+          panel: '#181a1d',
+          border: '#26282b',
+          muted: '#9ca3af',
         },
       },
       fontFamily: {

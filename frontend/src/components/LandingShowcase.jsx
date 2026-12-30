@@ -35,7 +35,7 @@ export default function LandingShowcase() {
       {/* Live Market Ticker Strip (Obsidian Matte) */}
       <section
         id="markets"
-        className="overflow-x-auto rounded-xl border border-[#1d2532] bg-[#0b0f14]/90 py-2.5"
+        className="overflow-x-auto rounded-xl border border-[#232528] bg-[#0c0d0e]/95 py-2.5"
       >
         <div className="mx-auto flex min-w-max items-center justify-center gap-6 px-4 text-xs">
           {priceList.length === 0 ? (
@@ -73,7 +73,7 @@ export default function LandingShowcase() {
       </section>
 
       {/* Editorial Hero with Emerald Aurora Rays */}
-      <section className="relative mx-auto max-w-5xl overflow-hidden rounded-3xl border border-[#1f2937] bg-[#0e1218]/90 px-6 pb-12 pt-12 text-center shadow-2xl">
+      <section className="relative mx-auto max-w-5xl overflow-hidden rounded-3xl border border-[#26282b] bg-[#121315]/95 px-6 pb-12 pt-12 text-center shadow-2xl">
         <div
           aria-hidden="true"
           className="aurora-rays pointer-events-none absolute inset-x-0 top-0 h-56"
@@ -102,7 +102,7 @@ export default function LandingShowcase() {
 
             <Link
               href="/login"
-              className="inline-flex items-center gap-2 rounded-full border border-[#263042] bg-[#161b23] px-7 py-3 text-sm font-semibold text-slate-200 transition hover:border-emerald-500/40 hover:text-white"
+              className="inline-flex items-center gap-2 rounded-full border border-[#2a2c30] bg-[#181a1d] px-7 py-3 text-sm font-semibold text-slate-200 transition hover:border-emerald-500/40 hover:text-white"
             >
               Login to Terminal
             </Link>
@@ -122,7 +122,7 @@ export default function LandingShowcase() {
               <div className="mt-0.5 text-[11px] font-semibold text-emerald-400">
                 +14.28% Overall ROI
               </div>
-              <div className="mt-4 space-y-2 border-t border-[#232c3b] pt-3 text-[11px]">
+              <div className="mt-4 space-y-2 border-t border-[#26282b] pt-3 text-[11px]">
                 <div className="flex justify-between">
                   <span className="text-slate-300">BTCUSDT</span>
                   <span className="tabular-nums text-emerald-400">+₹8,420</span>
@@ -139,8 +139,8 @@ export default function LandingShowcase() {
             </div>
 
             {/* Center Panel: Terminal & Candlestick Preview */}
-            <div className="rounded-2xl border border-emerald-500/35 bg-[#0b0f14] p-5 text-left shadow-2xl shadow-emerald-950/40 md:col-span-6">
-              <div className="flex items-center justify-between border-b border-[#1d2532] pb-3">
+            <div className="rounded-2xl border border-emerald-500/35 bg-[#0b0c0d] p-5 text-left shadow-2xl shadow-emerald-950/30 md:col-span-6">
+              <div className="flex items-center justify-between border-b border-[#232528] pb-3">
                 <div className="flex items-center gap-2">
                   <CandlestickChart className="h-4 w-4 text-emerald-400" />
                   <span className="text-xs font-bold text-white">
@@ -151,7 +151,7 @@ export default function LandingShowcase() {
                   </span>
                 </div>
                 <div className="flex gap-1.5">
-                  <span className="rounded bg-gradient-to-r from-[#0fa958] to-[#1cc96e] px-2 py-0.5 text-[10px] font-bold text-white">
+                  <span className="rounded bg-gradient-to-r from-[#52e30e] to-[#74ff33] px-2 py-0.5 text-[10px] font-bold text-[#08090a]">
                     BUY
                   </span>
                   <span className="rounded bg-rose-500/20 px-2 py-0.5 text-[10px] font-bold text-rose-300">
@@ -160,7 +160,7 @@ export default function LandingShowcase() {
                 </div>
               </div>
 
-              <div className="mt-4 rounded-xl border border-[#1a222d] bg-[#070a0e] p-3">
+              <div className="mt-4 rounded-xl border border-[#222427] bg-[#08090a] p-3">
                 <svg
                   viewBox="0 0 240 120"
                   className="h-32 w-full"
@@ -171,7 +171,7 @@ export default function LandingShowcase() {
                     y1="30"
                     x2="240"
                     y2="30"
-                    stroke="#171f2b"
+                    stroke="#1b1d20"
                     strokeDasharray="3 3"
                   />
                   <line
@@ -179,7 +179,7 @@ export default function LandingShowcase() {
                     y1="65"
                     x2="240"
                     y2="65"
-                    stroke="#171f2b"
+                    stroke="#1b1d20"
                     strokeDasharray="3 3"
                   />
                   <line
@@ -187,11 +187,11 @@ export default function LandingShowcase() {
                     y1="100"
                     x2="240"
                     y2="100"
-                    stroke="#171f2b"
+                    stroke="#1b1d20"
                     strokeDasharray="3 3"
                   />
                   {PREVIEW_CANDLES.map((c) => {
-                    const color = c.bull ? '#10b981' : '#f43f5e';
+                    const color = c.bull ? '#5ef316' : '#f43f5e';
                     return (
                       <g key={c.x}>
                         <line
@@ -232,21 +232,21 @@ export default function LandingShowcase() {
                 BTC Golden Cross
               </div>
               <div className="mt-2 grid grid-cols-2 gap-2 text-[11px]">
-                <div className="rounded-lg bg-[#0b0f14] p-2">
+                <div className="rounded-lg bg-[#0c0d0e] p-2">
                   <div className="text-slate-400">ROI</div>
                   <div className="tabular-nums font-bold text-emerald-400">
                     +18.4%
                   </div>
                 </div>
-                <div className="rounded-lg bg-[#0b0f14] p-2">
+                <div className="rounded-lg bg-[#0c0d0e] p-2">
                   <div className="text-slate-400">Sharpe</div>
                   <div className="tabular-nums font-bold text-sky-400">1.94</div>
                 </div>
-                <div className="rounded-lg bg-[#0b0f14] p-2">
+                <div className="rounded-lg bg-[#0c0d0e] p-2">
                   <div className="text-slate-400">Win Rate</div>
                   <div className="tabular-nums font-bold text-white">68.0%</div>
                 </div>
-                <div className="rounded-lg bg-[#0b0f14] p-2">
+                <div className="rounded-lg bg-[#0c0d0e] p-2">
                   <div className="text-slate-400">Drawdown</div>
                   <div className="tabular-nums font-bold text-rose-400">
                     -4.1%

@@ -146,22 +146,22 @@ export default function AuthForm({ mode = 'login' }) {
   };
 
   const inputClass = (hasErr) =>
-    `w-full rounded-xl border bg-[#161b23] px-4 py-3 text-sm text-white placeholder-slate-500 outline-none transition ${
+    `w-full rounded-xl border bg-[#181a1d] px-4 py-3 text-sm text-white placeholder-slate-500 outline-none transition ${
       hasErr
         ? 'border-[#ef5350] focus:border-[#ef5350] focus:ring-2 focus:ring-[#ef5350]/20'
-        : 'border-[#253042] focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20'
+        : 'border-[#2a2c30] focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20'
     }`;
 
   return (
     <div className="relative mx-auto my-8 max-w-[430px]">
-      {/* Outer dark emerald aura matching TradeForge palette */}
+      {/* Outer matte parrot-green aura */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -inset-3 rounded-[28px] bg-emerald-500/10 blur-2xl"
+        className="pointer-events-none absolute -inset-3 rounded-[28px] bg-emerald-400/10 blur-2xl"
       />
 
-      <div className="relative overflow-hidden rounded-2xl border border-[#222c3c] bg-[#0e1218] shadow-2xl">
-        {/* Vertical emerald aurora rays fading seamlessly into dark surface */}
+      <div className="relative overflow-hidden rounded-2xl border border-[#26282b] bg-[#121315] shadow-2xl">
+        {/* Vertical parrot green aurora rays fading into matte black */}
         <div
           aria-hidden="true"
           className="aurora-rays pointer-events-none absolute inset-x-0 top-0 h-44"
@@ -171,8 +171,8 @@ export default function AuthForm({ mode = 'login' }) {
           {/* Top Brand Lockup & Welcome Heading */}
           <div className="mb-6 text-center">
             <div className="mb-3.5 inline-flex items-center justify-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-emerald-400 to-emerald-600 text-slate-950 shadow-md shadow-emerald-500/30">
-                <Activity className="h-4 w-4 stroke-[2.5]" />
+              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-[#5ef316] to-[#36b505] text-[#08090a] shadow-md shadow-[#5ef316]/30">
+                <Activity className="h-4 w-4 stroke-[2.6]" />
               </div>
               <span className="text-lg font-bold tracking-tight text-white">
                 Trade<span className="text-emerald-400">Forge</span>
@@ -193,16 +193,16 @@ export default function AuthForm({ mode = 'login' }) {
           <button
             type="button"
             onClick={handleGoogleLogin}
-            className="flex w-full items-center justify-center gap-2.5 rounded-xl border border-[#263042] bg-[#161b23] py-2.5 text-sm font-medium text-white transition hover:border-emerald-500/40 hover:bg-[#1b222c]"
+            className="flex w-full items-center justify-center gap-2.5 rounded-xl border border-[#2a2c30] bg-[#181a1d] py-2.5 text-sm font-medium text-white transition hover:border-emerald-400/50 hover:bg-[#1f2125]"
           >
             <GoogleIcon />
             <span>Continue with Google</span>
           </button>
 
           <div className="my-5 flex items-center gap-3 text-xs text-slate-500">
-            <div className="h-px flex-1 bg-[#1e2633]" />
+            <div className="h-px flex-1 bg-[#242629]" />
             <span>Or</span>
-            <div className="h-px flex-1 bg-[#1e2633]" />
+            <div className="h-px flex-1 bg-[#242629]" />
           </div>
 
           <form noValidate onSubmit={handleSubmit} className="space-y-4">
@@ -293,7 +293,7 @@ export default function AuthForm({ mode = 'login' }) {
                   type="checkbox"
                   checked={rememberMe}
                   onChange={(e) => setRememberMe(e.target.checked)}
-                  className="h-3.5 w-3.5 rounded border-[#2d384b] bg-[#161b23] accent-emerald-500"
+                  className="h-3.5 w-3.5 rounded border-[#2d3035] bg-[#181a1d] accent-[#5ef316]"
                 />
                 <span>Remember me</span>
               </label>
@@ -311,7 +311,7 @@ export default function AuthForm({ mode = 'login' }) {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full rounded-xl bg-gradient-to-r from-[#0fa958] to-[#1cc96e] py-3 text-sm font-semibold text-white shadow-lg shadow-emerald-500/20 transition hover:from-[#12b862] hover:to-[#24d878] disabled:opacity-50"
+              className="tf-btn-emerald w-full py-3 text-sm"
             >
               {submitting
                 ? 'Please wait...'

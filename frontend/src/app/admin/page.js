@@ -114,7 +114,7 @@ export default function AdminPage() {
         <button
           type="button"
           onClick={loadAdminData}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-[#253042] bg-[#161b23] px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:border-emerald-500/40"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-[#2a2c30] bg-[#181a1d] px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:border-emerald-500/40"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
           Refresh
@@ -207,7 +207,7 @@ export default function AdminPage() {
         <div className="overflow-x-auto">
           <table className="w-full min-w-[680px] text-left text-xs">
             <thead>
-              <tr className="border-b border-[#1d2532] text-[11px] uppercase text-slate-400">
+              <tr className="border-b border-[#242629] text-[11px] uppercase text-slate-400">
                 <th className="pb-2">User</th>
                 <th className="pb-2">Email</th>
                 <th className="pb-2">Role</th>
@@ -216,9 +216,9 @@ export default function AdminPage() {
                 <th className="pb-2 text-right">Governance Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#18202c]">
+            <tbody className="divide-y divide-[#202226]">
               {users.map((u) => (
-                <tr key={u._id} className="hover:bg-[#161b23]/70">
+                <tr key={u._id} className="hover:bg-[#181a1d]/70">
                   <td className="py-2.5 font-semibold text-white">{u.name}</td>
                   <td className="py-2.5 text-slate-300">{u.email}</td>
                   <td className="py-2.5">

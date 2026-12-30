@@ -58,11 +58,11 @@ export default function Footer() {
 
   if (isAuthenticated) {
     return (
-      <footer className="mt-8 border-t border-[#151e2b] bg-[#03060a]">
+      <footer className="mt-8 border-t border-[#1e2024] bg-[#040506]">
         <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 py-3 font-mono text-[11px] text-slate-400 sm:px-6">
           <div className="flex flex-wrap items-center gap-3">
             <span className="inline-flex items-center gap-2 text-emerald-300">
-              <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.75)]" />
+              <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(94,243,22,0.75)]" />
               All systems operational
             </span>
             <span className="text-slate-700">·</span>
@@ -94,11 +94,11 @@ export default function Footer() {
   const fillGradId = `${gradId}-wm-fill`;
 
   return (
-    <footer className="mt-20 border-t border-[#161f2d] bg-[#03060a]">
+    <footer className="mt-20 border-t border-[#1e2024] bg-[#040506]">
       <div className="mx-auto max-w-[1440px] px-4 pb-10 pt-14 sm:px-6 lg:pt-16">
         {/* 4 Architectural Columns with Top Hairlines */}
         <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8">
-          <div className="border-t border-[#1b2636] pt-5 lg:col-span-2">
+          <div className="border-t border-[#242629] pt-5 lg:col-span-2">
             <h3 className="text-base font-medium tracking-tight text-slate-200">
               Platform
             </h3>
@@ -116,7 +116,7 @@ export default function Footer() {
             </ul>
           </div>
 
-          <div className="border-t border-[#1b2636] pt-5 lg:col-span-3">
+          <div className="border-t border-[#242629] pt-5 lg:col-span-3">
             <h3 className="text-base font-medium tracking-tight text-slate-200">
               Strategies
             </h3>
@@ -134,7 +134,7 @@ export default function Footer() {
             </ul>
           </div>
 
-          <div className="border-t border-[#1b2636] pt-5 lg:col-span-3">
+          <div className="border-t border-[#242629] pt-5 lg:col-span-3">
             <h3 className="text-base font-medium tracking-tight text-slate-200">
               Account
             </h3>
@@ -153,7 +153,7 @@ export default function Footer() {
           </div>
 
           {/* Right Newsletter / Market Updates Column */}
-          <div className="border-t border-[#1b2636] pt-5 lg:col-span-4">
+          <div className="border-t border-[#242629] pt-5 lg:col-span-4">
             <h3 className="text-base font-medium leading-snug tracking-tight text-slate-200">
               Sign up for market alerts &amp; strategy updates
             </h3>
@@ -169,16 +169,16 @@ export default function Footer() {
                 }}
                 placeholder="Your email"
                 aria-label="Email address for market updates"
-                className="w-full rounded-lg border border-[#1f2937] bg-[#05080f] px-4 py-3 font-mono text-xs text-slate-100 placeholder-slate-500 outline-none transition focus:border-emerald-500/70"
+                className="w-full rounded-lg border border-[#26282b] bg-[#08090a] px-4 py-3 font-mono text-xs text-slate-100 placeholder-slate-500 outline-none transition focus:border-[#5ef316]/70"
               />
 
               <div className="flex items-center justify-between gap-3">
-                <span className="font-mono text-[11px] text-emerald-400">
+                <span className="font-mono text-[11px] text-[#5ef316]">
                   {subscribed ? 'Subscribed! Alerts coming soon.' : ''}
                 </span>
                 <button
                   type="submit"
-                  className="rounded-lg bg-slate-100 px-5 py-2.5 font-mono text-xs font-semibold text-slate-950 transition hover:bg-emerald-300"
+                  className="rounded-lg bg-[#5ef316] px-5 py-2.5 font-mono text-xs font-bold text-[#08090a] transition hover:bg-[#8bff4d]"
                 >
                   Subscribe
                 </button>
@@ -237,9 +237,9 @@ export default function Footer() {
                 x2="100%"
                 y2="0%"
               >
-                <stop offset="0%" stopColor="#1f4238" />
-                <stop offset="45%" stopColor="#1b2b3b" />
-                <stop offset="100%" stopColor="#162230" />
+                <stop offset="0%" stopColor="#2b5a14" />
+                <stop offset="45%" stopColor="#263322" />
+                <stop offset="100%" stopColor="#222427" />
               </linearGradient>
               <linearGradient
                 id={fillGradId}
@@ -248,8 +248,8 @@ export default function Footer() {
                 x2="0%"
                 y2="100%"
               >
-                <stop offset="0%" stopColor="rgba(16, 185, 129, 0.05)" />
-                <stop offset="100%" stopColor="rgba(3, 6, 10, 0)" />
+                <stop offset="0%" stopColor="rgba(94, 243, 22, 0.05)" />
+                <stop offset="100%" stopColor="rgba(4, 5, 6, 0)" />
               </linearGradient>
             </defs>
 
@@ -292,7 +292,7 @@ export default function Footer() {
         {/* Bottom Architectural Status & Meta Strip */}
         <div className="flex flex-col items-start justify-between gap-3 font-mono text-xs text-slate-500 sm:flex-row sm:items-center">
           <div className="flex items-center gap-2.5 text-slate-400">
-            <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.75)]" />
+            <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(94,243,22,0.75)]" />
             <span>All systems operational</span>
           </div>
 
