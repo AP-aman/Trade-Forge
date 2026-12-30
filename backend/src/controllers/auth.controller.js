@@ -85,6 +85,7 @@ const me = async (req, res, next) => {
   try {
     const profile = await authService.getCurrentUserProfile(req.user.userId);
 
+    res.set('Cache-Control', 'no-store');
     return res.status(200).json({
       success: true,
       data: profile,
