@@ -7,8 +7,6 @@ import { usePathname } from 'next/navigation';
 import {
   Activity,
   ArrowUpRight,
-  Bot,
-  CandlestickChart,
   ChevronRight,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
@@ -246,9 +244,9 @@ export default function Footer() {
                 </div>
               </div>
 
-              {/* Bottom Tagline + 3D Tactile Developer Links + Follow Icons */}
+              {/* Bottom Tagline + 3D Tactile Developer Links */}
               <div
-                className="relative space-y-3.5"
+                className="relative space-y-3"
                 style={{ transform: 'translateZ(24px)' }}
               >
                 <p className="text-xs font-semibold leading-relaxed text-[#08090a]/85">
@@ -261,9 +259,21 @@ export default function Footer() {
                     href="https://github.com/AP-aman"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#08090a] px-3.5 py-2 text-xs font-bold text-white shadow-[0_4px_0_#1e2919] transition hover:-translate-y-0.5 hover:bg-[#16181b]"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#08090a] px-3 py-2 text-xs font-bold text-white shadow-[0_4px_0_#1e2919] transition hover:-translate-y-0.5 hover:bg-[#16181b]"
                   >
                     <span>GitHub @AP-aman</span>
+                    <ArrowUpRight className="h-3.5 w-3.5 text-[#5ef316]" />
+                  </a>
+                  <a
+                    href="https://www.linkedin.com/in/amanpuri123"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#08090a] px-3 py-2 text-xs font-bold text-white shadow-[0_4px_0_#1e2919] transition hover:-translate-y-0.5 hover:bg-[#16181b]"
+                  >
+                    <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-[#5ef316]" aria-hidden="true">
+                      <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77Z" />
+                    </svg>
+                    <span>LinkedIn</span>
                     <ArrowUpRight className="h-3.5 w-3.5 text-[#5ef316]" />
                   </a>
                   <a
@@ -275,30 +285,6 @@ export default function Footer() {
                     <span>Source Repo</span>
                     <ArrowUpRight className="h-3.5 w-3.5" />
                   </a>
-                </div>
-
-                <div className="border-t border-[#08090a]/15 pt-3">
-                  <div className="text-xs font-extrabold tracking-tight text-[#08090a]">
-                    Explore workspace
-                  </div>
-                  <div className="mt-2 flex flex-wrap items-center gap-2">
-                    <Link
-                      href="/"
-                      aria-label="Live Terminal"
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-[#08090a] px-3 py-2 text-xs font-bold text-slate-200 shadow-[0_3px_0_#1e2919] transition hover:-translate-y-0.5 hover:text-[#5ef316]"
-                    >
-                      <CandlestickChart className="h-3.5 w-3.5 text-[#5ef316]" />
-                      <span>Live Terminal</span>
-                    </Link>
-                    <Link
-                      href="/strategies"
-                      aria-label="Algo Studio"
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-[#08090a] px-3 py-2 text-xs font-bold text-slate-200 shadow-[0_3px_0_#1e2919] transition hover:-translate-y-0.5 hover:text-[#5ef316]"
-                    >
-                      <Bot className="h-3.5 w-3.5 text-[#5ef316]" />
-                      <span>Algo Studio</span>
-                    </Link>
-                  </div>
                 </div>
               </div>
             </div>
