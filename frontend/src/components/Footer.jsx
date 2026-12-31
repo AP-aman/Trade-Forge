@@ -36,6 +36,105 @@ const WORKSPACE_ABOUT_LINKS = [
   { href: '/#features', label: 'Platform Architecture' },
 ];
 
+const WATER_SHIMMER_WIDTHS = [
+  'w-10',
+  'w-6',
+  'w-14',
+  'w-8',
+  'w-5',
+  'w-12',
+  'w-7',
+  'w-4',
+];
+
+function FooterHorizonBackdrop() {
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 overflow-hidden"
+    >
+      {/* Seamless dissolve: main page matte black -> soft pine -> whitish-mint mist -> deep green ocean */}
+      <div
+        className="absolute inset-0"
+        style={{
+          background:
+            'linear-gradient(180deg, #08090a 0%, #0b110b 11%, #1b311b 20%, #72c46d 31%, #d6fad2 40%, #f1fff0 47%, #c4f6be 53%, #2b8921 63%, #11470e 76%, #061d06 90%, #030b04 100%)',
+        }}
+      />
+
+      {/* Soft sunlit whitish glow behind the mist horizon */}
+      <div
+        className="absolute left-1/2 top-[34%] h-[280px] w-[1100px] -translate-x-1/2 rounded-full blur-3xl"
+        style={{
+          background:
+            'radial-gradient(ellipse at center, rgba(255, 255, 255, 0.72) 0%, rgba(167, 250, 146, 0.35) 55%, transparent 78%)',
+        }}
+      />
+
+      {/* Layered organic wave horizon transitioning into deep emerald depth */}
+      <svg
+        viewBox="0 0 1440 240"
+        preserveAspectRatio="none"
+        className="absolute inset-x-0 top-[47%] h-[220px] w-full sm:top-[48%]"
+      >
+        <defs>
+          <linearGradient id="tfWaveDeep" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="#1e7518" />
+            <stop offset="58%" stopColor="#0e3b0c" />
+            <stop offset="100%" stopColor="#061d06" />
+          </linearGradient>
+        </defs>
+
+        {/* Back pale mint mist ridge */}
+        <path
+          d="M0,78 C240,26 420,108 720,62 C1020,16 1230,96 1440,52 L1440,240 L0,240 Z"
+          fill="rgba(182, 248, 174, 0.72)"
+        />
+        {/* Mid parrot-emerald swell */}
+        <path
+          d="M0,108 C290,54 560,136 860,92 C1120,54 1290,114 1440,86 L1440,240 L0,240 Z"
+          fill="rgba(54, 181, 34, 0.82)"
+        />
+        {/* Deep foreground ocean basin */}
+        <path
+          d="M0,136 C210,104 470,158 770,126 C1050,96 1260,148 1440,122 L1440,240 L0,240 Z"
+          fill="url(#tfWaveDeep)"
+        />
+      </svg>
+
+      {/* Deep emerald underwater base below waves */}
+      <div
+        className="absolute inset-x-0 bottom-0 top-[calc(48%+190px)]"
+        style={{
+          background:
+            'linear-gradient(180deg, #061d06 0%, #041305 55%, #030a03 100%)',
+        }}
+      />
+
+      {/* Underwater sunbeam light shafts */}
+      <div className="absolute inset-x-0 bottom-0 top-[52%] opacity-60">
+        <div className="absolute left-[22%] top-0 h-full w-40 -skew-x-12 bg-gradient-to-b from-[#d9ffd4]/15 via-[#5ef316]/[0.05] to-transparent blur-2xl" />
+        <div className="absolute left-[56%] top-0 h-full w-52 -skew-x-6 bg-gradient-to-b from-[#efffeb]/20 via-[#5ef316]/[0.07] to-transparent blur-2xl" />
+        <div className="absolute right-[16%] top-0 h-full w-36 -skew-x-12 bg-gradient-to-b from-[#d9ffd4]/12 via-transparent to-transparent blur-2xl" />
+      </div>
+
+      {/* Shimmering surface light flecks */}
+      <div className="absolute left-[60%] top-[61%] flex -translate-x-1/2 flex-col items-center gap-1.5 opacity-65">
+        {WATER_SHIMMER_WIDTHS.map((widthClass, idx) => (
+          <span
+            key={widthClass}
+            className={`h-[2px] rounded-full bg-gradient-to-r from-transparent via-[#ecffea]/80 to-transparent ${widthClass}`}
+            style={{
+              opacity: Math.max(0.2, 0.9 - idx * 0.1),
+              transform: `translateX(${(idx % 2 === 0 ? 1 : -1) * idx * 2}px)`,
+            }}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 /**
  * Smart hybrid footer:
  * - Hidden on /login and /register so auth cards remain uncluttered.
@@ -123,10 +222,12 @@ export default function Footer() {
   }
 
   return (
-    <footer className="mt-20 border-t border-[#1e2024] bg-[#040506]">
-      <div className="mx-auto max-w-[1440px] px-4 pb-10 pt-14 sm:px-6">
+    <footer className="relative mt-20 overflow-hidden bg-[#08090a]">
+      <FooterHorizonBackdrop />
+
+      <div className="relative z-10 mx-auto max-w-[1440px] px-4 pb-10 pt-16 sm:px-6">
         {/* Top Row: Platform Summary + Quick Terminal QR Card */}
-        <div className="flex flex-col items-start justify-between gap-6 border-b border-[#191b1e] pb-10 md:flex-row md:items-center">
+        <div className="flex flex-col items-start justify-between gap-6 border-b border-white/[0.08] pb-10 md:flex-row md:items-center">
           <div>
             <h3 className="text-base font-bold text-white">
               Practice algorithmic &amp; live chart trading
@@ -186,7 +287,7 @@ export default function Footer() {
                   ? 'transform 0.12s ease-out'
                   : 'transform 0.4s ease-out',
               }}
-              className="relative flex h-full flex-col justify-between overflow-hidden rounded-3xl bg-gradient-to-b from-[#5ef316] via-[#7fff42] to-[#cbff9c] p-6 text-[#08090a] shadow-[0_24px_60px_rgba(94,243,22,0.22)]"
+              className="relative flex h-full flex-col justify-between overflow-hidden rounded-3xl bg-gradient-to-b from-[#5ef316] via-[#7fff42] to-[#cbff9c] p-6 text-[#08090a] ring-1 ring-[#08090a]/20 shadow-[0_24px_60px_rgba(14,72,12,0.38)]"
             >
               {/* Dynamic Specular 3D Light Glare */}
               <div
@@ -393,9 +494,9 @@ export default function Footer() {
         <ParticleBrandWatermark />
 
         {/* Bottom Architectural Status & Meta Strip */}
-        <div className="flex flex-col items-start justify-between gap-3 font-mono text-xs text-slate-500 sm:flex-row sm:items-center">
-          <div className="flex items-center gap-2.5 text-slate-400">
-            <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(94,243,22,0.75)]" />
+        <div className="flex flex-col items-start justify-between gap-3 font-mono text-xs text-emerald-100/70 sm:flex-row sm:items-center">
+          <div className="flex items-center gap-2.5 text-emerald-50">
+            <span className="h-2 w-2 rounded-full bg-[#5ef316] shadow-[0_0_8px_rgba(94,243,22,0.85)]" />
             <span>All systems operational</span>
           </div>
 
