@@ -8,6 +8,7 @@ import {
   Activity,
   ArrowUpRight,
   ChevronRight,
+  MessageSquarePlus,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { triggerFeedbackModal } from '@/components/FeedbackWidget';
@@ -238,7 +239,7 @@ export default function Footer() {
       <FooterHorizonBackdrop />
 
       <div className="relative z-10 mx-auto max-w-[1440px] px-4 pb-10 pt-16 sm:px-6">
-        {/* Top Row: Platform Summary + Quick Terminal QR Card */}
+        {/* Top Row: Platform Summary + Interactive Website Feedback CTA Card */}
         <div className="flex flex-col items-start justify-between gap-6 border-b border-white/[0.08] pb-10 md:flex-row md:items-center">
           <div>
             <h3 className="text-base font-bold text-white">
@@ -249,37 +250,24 @@ export default function Footer() {
             </p>
           </div>
 
-          <Link
-            href="/register"
-            className="flex items-center gap-4 rounded-2xl border border-[#26282b] bg-[#0b0c0d] p-3.5 transition hover:border-[#5ef316]/50"
+          <button
+            type="button"
+            onClick={triggerFeedbackModal}
+            className="group flex items-center gap-4 rounded-2xl border border-[#26282b] bg-[#0b0c0d] p-3.5 text-left transition hover:border-[#5ef316]/60 hover:bg-[#101314]"
           >
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-white p-1.5">
-              <svg viewBox="0 0 36 36" className="h-full w-full" aria-hidden="true">
-                <rect x="2" y="2" width="11" height="11" rx="2" stroke="#08090a" strokeWidth="2.5" fill="none" />
-                <rect x="5.5" y="5.5" width="4" height="4" fill="#08090a" />
-                <rect x="23" y="2" width="11" height="11" rx="2" stroke="#08090a" strokeWidth="2.5" fill="none" />
-                <rect x="26.5" y="5.5" width="4" height="4" fill="#08090a" />
-                <rect x="2" y="23" width="11" height="11" rx="2" stroke="#08090a" strokeWidth="2.5" fill="none" />
-                <rect x="5.5" y="26.5" width="4" height="4" fill="#08090a" />
-                <rect x="16" y="4" width="4" height="4" fill="#08090a" />
-                <rect x="16" y="12" width="4" height="6" fill="#08090a" />
-                <rect x="23" y="17" width="5" height="5" fill="#08090a" />
-                <rect x="29" y="25" width="5" height="9" fill="#08090a" />
-                <rect x="17" y="24" width="6" height="4" fill="#36b505" />
-              </svg>
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[#5ef316]/35 bg-[#5ef316]/10 text-[#5ef316] transition group-hover:scale-105 group-hover:bg-[#5ef316]/20">
+              <MessageSquarePlus className="h-6 w-6" />
             </div>
             <div>
               <div className="text-sm font-bold leading-snug text-white">
-                Your market sandbox
-                <br />
-                is in your hands
+                Got a bug or UI idea?
               </div>
               <div className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-[#5ef316]">
-                Launch demo account
-                <ChevronRight className="h-3.5 w-3.5" />
+                Share website feedback
+                <ChevronRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
               </div>
             </div>
-          </Link>
+          </button>
         </div>
 
         {/* ALOMA-Style Split 2-Box Architectural Footer: 3D Developer Card (Left) + Links Card (Right) */}
