@@ -279,12 +279,12 @@ export default function ParticleBrandWatermark() {
 
         if (p.energy > 0.22) {
           ctx.fillStyle = p.isAccent
-            ? `rgba(185, 255, 148, ${alpha.toFixed(2)})`
-            : `rgba(94, 243, 22, ${alpha.toFixed(2)})`;
+            ? `rgba(210, 255, 190, ${alpha.toFixed(2)})`
+            : `rgba(116, 255, 64, ${alpha.toFixed(2)})`;
         } else if (p.isAccent) {
-          ctx.fillStyle = `rgba(94, 243, 22, ${Math.max(0.58, alpha * 0.82).toFixed(2)})`;
+          ctx.fillStyle = `rgba(116, 255, 64, ${Math.max(0.76, alpha * 0.92).toFixed(2)})`;
         } else {
-          ctx.fillStyle = `rgba(203, 213, 225, ${(0.34 + p.energy * 0.5).toFixed(2)})`;
+          ctx.fillStyle = `rgba(248, 251, 245, ${(0.76 + p.energy * 0.24).toFixed(2)})`;
         }
 
         ctx.beginPath();
