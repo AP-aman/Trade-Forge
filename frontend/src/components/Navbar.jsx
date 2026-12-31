@@ -6,11 +6,8 @@ import { usePathname, useRouter } from 'next/navigation';
 import {
   Activity,
   ArrowRight,
-  BarChart3,
   BookOpen,
-  Bot,
   Briefcase,
-  CandlestickChart,
   ChevronDown,
   Cpu,
   Gift,
@@ -21,7 +18,6 @@ import {
   Search,
   ShieldCheck,
   Sparkles,
-  TrendingUp,
   Wallet,
   X,
 } from 'lucide-react';
@@ -29,6 +25,7 @@ import { useAuth } from '@/context/AuthContext';
 import { formatMoney } from '@/lib/format';
 import { FAQ_ITEMS } from '@/components/FaqAccordion';
 import CommandPalette from '@/components/CommandPalette';
+import { AnimatedBotsIcon, AnimatedChartIcon } from '@/components/AnimatedIcons';
 
 const QUICK_SEARCH_ITEMS = [
   {
@@ -253,9 +250,9 @@ export default function Navbar() {
   );
 
   const workspaceMobileLinks = [
-    { href: '/', label: 'Terminal', icon: CandlestickChart },
+    { href: '/', label: 'Terminal', icon: AnimatedChartIcon },
     { href: '/portfolio', label: 'Portfolio', icon: Briefcase },
-    { href: '/strategies', label: 'Algo Studio', icon: Bot },
+    { href: '/strategies', label: 'Algo Studio', icon: AnimatedBotsIcon },
   ];
   if (isAdmin) {
     workspaceMobileLinks.push({
@@ -531,7 +528,7 @@ export default function Navbar() {
                     </div>
                     <ul className="mt-2.5 space-y-2.5">
                       <li className="flex items-start gap-2">
-                        <TrendingUp className="mt-0.5 h-4 w-4 shrink-0 text-[#5ef316]" />
+                        <AnimatedChartIcon className="mt-0.5 h-4 w-4 shrink-0 text-[#5ef316]" />
                         <div>
                           <Link
                             href="/order-types"
@@ -633,7 +630,7 @@ export default function Navbar() {
                         onClick={() => setActiveMenu(null)}
                         className="flex items-center gap-2.5 text-sm font-semibold text-white transition hover:text-[#5ef316]"
                       >
-                        <Bot className="h-4 w-4 text-[#5ef316]" />
+                        <AnimatedBotsIcon className="h-4 w-5 text-[#5ef316]" />
                         {isAuthenticated
                           ? 'All Trading Strategies'
                           : 'How Algo Bots Work'}
@@ -647,7 +644,7 @@ export default function Navbar() {
                         onClick={() => setActiveMenu(null)}
                         className="flex items-center gap-2.5 text-sm font-semibold text-white transition hover:text-[#5ef316]"
                       >
-                        <BarChart3 className="h-4 w-4 text-[#5ef316]" />
+                        <AnimatedChartIcon className="h-4 w-4 text-[#5ef316]" />
                         SMA &amp; EMA Crossover Bots
                       </Link>
                     </li>
@@ -698,7 +695,7 @@ export default function Navbar() {
                       </p>
                     </div>
                     <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl border border-[#5ef316]/35 bg-[#11190d] shadow-lg shadow-[#5ef316]/15">
-                      <Bot className="h-10 w-10 text-[#5ef316]" />
+                      <AnimatedBotsIcon className="h-10 w-12 text-[#5ef316]" />
                     </div>
                   </div>
 

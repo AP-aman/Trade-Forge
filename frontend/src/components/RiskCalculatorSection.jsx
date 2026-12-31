@@ -3,10 +3,11 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import Decimal from 'decimal.js';
-import { ArrowRight, Calculator, ShieldCheck, Sliders, TrendingUp } from 'lucide-react';
+import { ArrowRight, Calculator, ShieldCheck, Sliders } from 'lucide-react';
 import { usePriceStream } from '@/hooks/usePriceStream';
 import { formatMoney, formatPrice } from '@/lib/format';
 import { MagneticAction, SpotlightCard } from '@/components/SpotlightCard';
+import { AnimatedChartIcon } from '@/components/AnimatedIcons';
 
 const ASSETS = [
   { symbol: 'BTCUSDT', label: 'BTC / USDT', fallbackPrice: '49642.50', qtyPrecision: 4 },
@@ -243,7 +244,7 @@ export default function RiskCalculatorSection() {
                   href="/register"
                   className="tf-btn-emerald inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-xs"
                 >
-                  <TrendingUp className="h-3.5 w-3.5" />
+                  <AnimatedChartIcon className="h-3.5 w-3.5" />
                   <span>Test in Terminal</span>
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Link>

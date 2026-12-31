@@ -2,10 +2,11 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Bot, ChevronRight, Layers, LineChart, Sparkles, TrendingUp } from 'lucide-react';
+import { ChevronRight, Layers, Sparkles } from 'lucide-react';
 import { usePriceStream } from '@/hooks/usePriceStream';
 import { formatPrice } from '@/lib/format';
 import { SpotlightCard } from '@/components/SpotlightCard';
+import { AnimatedBotsIcon, AnimatedChartIcon } from '@/components/AnimatedIcons';
 
 const CANDLE_SETS = {
   BTCUSDT: {
@@ -126,8 +127,8 @@ export default function BentoFeatureShowcase() {
       <section id="features" className="mx-auto max-w-5xl">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <SpotlightCard className="tf-card p-5 transition hover:border-emerald-500/40">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400 ring-1 ring-emerald-500/30">
-              <TrendingUp className="h-4 w-4" />
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/15 text-[#5ef316] ring-1 ring-emerald-500/30">
+              <AnimatedChartIcon className="h-4 w-4" />
             </div>
             <h2 className="mt-3.5 text-sm font-bold text-white">
               Live Market Prices
@@ -155,8 +156,8 @@ export default function BentoFeatureShowcase() {
             id="algo-quant"
             className="tf-card p-5 transition hover:border-emerald-500/40"
           >
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400 ring-1 ring-emerald-500/30">
-              <LineChart className="h-4 w-4" />
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/15 text-[#5ef316] ring-1 ring-emerald-500/30">
+              <AnimatedChartIcon className="h-4 w-4" />
             </div>
             <h2 className="mt-3.5 text-sm font-bold text-white">
               Strategy Backtesting
@@ -168,8 +169,8 @@ export default function BentoFeatureShowcase() {
           </SpotlightCard>
 
           <SpotlightCard className="tf-card p-5 transition hover:border-emerald-500/40">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400 ring-1 ring-emerald-500/30">
-              <Bot className="h-4 w-4" />
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/15 text-[#5ef316] ring-1 ring-emerald-500/30">
+              <AnimatedBotsIcon className="h-4 w-5" />
             </div>
             <h2 className="mt-3.5 text-sm font-bold text-white">
               1-Click Auto Trading
@@ -298,8 +299,8 @@ export default function BentoFeatureShowcase() {
 
                 <div className="flex items-center justify-between text-xs">
                   <div className="flex items-center gap-2.5">
-                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500/20 text-amber-300">
-                      <Bot className="h-4 w-4" />
+                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#5ef316]/15 text-[#5ef316]">
+                      <AnimatedBotsIcon className="h-4 w-5" />
                     </div>
                     <div>
                       <div className="font-semibold text-white">

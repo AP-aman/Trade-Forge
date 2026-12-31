@@ -5,10 +5,7 @@ import {
   Activity,
   ArrowLeft,
   ArrowRight,
-  BarChart3,
   BookOpen,
-  Bot,
-  CandlestickChart,
   CheckCircle2,
   Cpu,
   HelpCircle,
@@ -16,6 +13,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import { AnimatedBotsIcon, AnimatedChartIcon } from '@/components/AnimatedIcons';
 
 const BEGINNER_STEPS = [
   {
@@ -28,7 +26,7 @@ const BEGINNER_STEPS = [
   {
     step: '02',
     title: 'Pick a Market & Watch Live Candles',
-    icon: CandlestickChart,
+    icon: AnimatedChartIcon,
     summary:
       'On the Terminal, pick Crypto (BTCUSDT, ETHUSDT, SOLUSDT) or Equities (RELIANCE, TCS, INFY) and switch 1m, 5m, 15m, 1h, or 1d charts.',
   },
@@ -42,7 +40,7 @@ const BEGINNER_STEPS = [
   {
     step: '04',
     title: 'Backtest First, Then Turn Auto Bot ON',
-    icon: Bot,
+    icon: AnimatedBotsIcon,
     summary:
       'In Algo Studio, save a strategy rule, click Run Backtest on 100 past candles to check its report, and toggle Auto Bot ON with 1 click.',
   },
@@ -51,7 +49,7 @@ const BEGINNER_STEPS = [
 const INDICATORS = [
   {
     name: 'SMA (Simple Moving Average Crossover)',
-    icon: BarChart3,
+    icon: AnimatedChartIcon,
     rule: 'Fast Window crosses ABOVE Slow Window → BUY · crosses BELOW → SELL',
     plainEnglish:
       'Takes the simple average of recent prices (e.g., last 5 candles) vs older prices (e.g., 20 candles). When the short-term trend climbs past the long-term trend, the bot buys.',

@@ -2,9 +2,10 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Award, RefreshCw, TrendingUp, Wallet } from 'lucide-react';
+import { Award, RefreshCw, Wallet } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { portfolioApi } from '@/lib/api';
+import { AnimatedChartIcon } from '@/components/AnimatedIcons';
 import {
   formatDateTime,
   formatMoney,
@@ -104,7 +105,7 @@ export default function PortfolioPage() {
             <div className="tf-card p-4">
               <div className="flex items-center justify-between text-xs text-slate-400">
                 <span>Total Net Worth</span>
-                <TrendingUp className="h-4 w-4 text-emerald-400" />
+                <AnimatedChartIcon className="h-4 w-4 text-[#5ef316]" />
               </div>
               <p className="tabular-nums mt-2 text-2xl font-bold text-white">
                 {formatMoney(portfolio.summary.totalNetWorth, portfolio.currency)}
