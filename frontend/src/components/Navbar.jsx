@@ -18,14 +18,17 @@ import {
   Search,
   ShieldCheck,
   Sparkles,
-  Wallet,
   X,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { formatMoney } from '@/lib/format';
 import { FAQ_ITEMS } from '@/components/FaqAccordion';
 import CommandPalette from '@/components/CommandPalette';
-import { AnimatedBotsIcon, AnimatedChartIcon } from '@/components/AnimatedIcons';
+import {
+  AnimatedBotsIcon,
+  AnimatedChartIcon,
+  AnimatedWalletIcon,
+} from '@/components/AnimatedIcons';
 
 const QUICK_SEARCH_ITEMS = [
   {
@@ -377,7 +380,7 @@ export default function Navbar() {
                 href="/portfolio"
                 className="flex items-center gap-2 rounded-full border border-[#2a2c30] bg-[#141517] px-3.5 py-1.5 text-xs transition hover:border-[#5ef316]/50"
               >
-                <Wallet className="h-3.5 w-3.5 text-[#5ef316]" />
+                <AnimatedWalletIcon className="h-3.5 w-3.5 text-[#5ef316]" />
                 <span className="hidden text-slate-400 sm:inline">Cash:</span>
                 <span className="tabular-nums font-semibold text-white">
                   {formatMoney(wallet?.balance || '0', wallet?.currency || 'INR')}

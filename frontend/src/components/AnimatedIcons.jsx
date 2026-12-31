@@ -117,3 +117,40 @@ export function AnimatedChartIcon({ className = 'h-4 w-4' }) {
     </svg>
   );
 }
+
+/**
+ * Animated stacked cardholder / virtual wallet icon with subtle layered card
+ * motion and U-shaped pocket notch matching TradeForge's Parrot Green palette.
+ */
+export function AnimatedWalletIcon({ className = 'h-4 w-4' }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={`shrink-0 overflow-visible ${className}`}
+    >
+      {/* Topmost stacked card rim */}
+      <path
+        d="M3.5 7.5V6C3.5 4.62 4.62 3.5 6 3.5H18C19.38 3.5 20.5 4.62 20.5 6V7.5"
+        className="tf-anim-wallet-card"
+        style={{ animationDelay: '0s' }}
+      />
+      {/* Middle stacked card rim */}
+      <path
+        d="M3.5 10V8.5C3.5 7.12 4.62 6 6 6H18C19.38 6 20.5 7.12 20.5 8.5V10"
+        className="tf-anim-wallet-card"
+        style={{ animationDelay: '0.28s' }}
+      />
+      {/* Front card top rim */}
+      <path d="M3.5 12.2V11C3.5 9.62 4.62 8.5 6 8.5H18C19.38 8.5 20.5 9.62 20.5 11V12.2" />
+      {/* Wallet pocket body + U-cutout lip */}
+      <path d="M3.5 12.2V18C3.5 19.38 4.62 20.5 6 20.5H18C19.38 20.5 20.5 19.38 20.5 18V12.2" />
+      <path d="M3.5 12.2H8.1C8.55 12.2 8.95 12.48 9.15 12.88C9.68 13.92 10.76 14.6 12 14.6C13.24 14.6 14.32 13.92 14.85 12.88C15.05 12.48 15.45 12.2 15.9 12.2H20.5" />
+    </svg>
+  );
+}

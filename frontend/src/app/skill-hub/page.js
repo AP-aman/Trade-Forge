@@ -10,16 +10,19 @@ import {
   Cpu,
   HelpCircle,
   Layers,
-  Wallet,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
-import { AnimatedBotsIcon, AnimatedChartIcon } from '@/components/AnimatedIcons';
+import {
+  AnimatedBotsIcon,
+  AnimatedChartIcon,
+  AnimatedWalletIcon,
+} from '@/components/AnimatedIcons';
 
 const BEGINNER_STEPS = [
   {
     step: '01',
     title: 'Claim Free ₹1,00,000 Paper Wallet',
-    icon: Wallet,
+    icon: AnimatedWalletIcon,
     summary:
       'Create a free account with Email or Google Sign-In. You start instantly with ₹1,00,000 virtual funds — zero real-money risk.',
   },

@@ -588,13 +588,30 @@ body {
   animation: tf-chart-dot-glow 1.8s ease-in-out infinite;
 }
 
+@keyframes tf-wallet-card-peek {
+  0%,
+  100% {
+    transform: translateY(0px);
+    opacity: 0.86;
+  }
+  50% {
+    transform: translateY(-0.9px);
+    opacity: 1;
+  }
+}
+
+.tf-anim-wallet-card {
+  animation: tf-wallet-card-peek 2.4s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .tf-anim-bot,
   .tf-anim-bot-signal,
   .tf-anim-bot-eye,
   .tf-anim-bar,
   .tf-anim-chart-line,
-  .tf-anim-chart-dot {
+  .tf-anim-chart-dot,
+  .tf-anim-wallet-card {
     animation: none !important;
   }
 }

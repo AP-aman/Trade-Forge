@@ -2,10 +2,10 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Award, RefreshCw, Wallet } from 'lucide-react';
+import { Award, RefreshCw } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { portfolioApi } from '@/lib/api';
-import { AnimatedChartIcon } from '@/components/AnimatedIcons';
+import { AnimatedChartIcon, AnimatedWalletIcon } from '@/components/AnimatedIcons';
 import {
   formatDateTime,
   formatMoney,
@@ -118,7 +118,7 @@ export default function PortfolioPage() {
             <div className="tf-card p-4">
               <div className="flex items-center justify-between text-xs text-slate-400">
                 <span>Available Cash</span>
-                <Wallet className="h-4 w-4 text-sky-400" />
+                <AnimatedWalletIcon className="h-4 w-4 text-[#5ef316]" />
               </div>
               <p className="tabular-nums mt-2 text-2xl font-bold text-white">
                 {formatMoney(portfolio.cash.availableBalance, portfolio.currency)}

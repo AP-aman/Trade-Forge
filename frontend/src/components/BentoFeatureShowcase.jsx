@@ -2,11 +2,15 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ChevronRight, Layers, Sparkles } from 'lucide-react';
+import { ChevronRight, Sparkles } from 'lucide-react';
 import { usePriceStream } from '@/hooks/usePriceStream';
 import { formatPrice } from '@/lib/format';
 import { SpotlightCard } from '@/components/SpotlightCard';
-import { AnimatedBotsIcon, AnimatedChartIcon } from '@/components/AnimatedIcons';
+import {
+  AnimatedBotsIcon,
+  AnimatedChartIcon,
+  AnimatedWalletIcon,
+} from '@/components/AnimatedIcons';
 
 const CANDLE_SETS = {
   BTCUSDT: {
@@ -140,8 +144,8 @@ export default function BentoFeatureShowcase() {
           </SpotlightCard>
 
           <SpotlightCard className="tf-card p-5 transition hover:border-emerald-500/40">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400 ring-1 ring-emerald-500/30">
-              <Layers className="h-4 w-4" />
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/15 text-[#5ef316] ring-1 ring-emerald-500/30">
+              <AnimatedWalletIcon className="h-4 w-4" />
             </div>
             <h2 className="mt-3.5 text-sm font-bold text-white">
               Protected Virtual Wallet

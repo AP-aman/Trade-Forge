@@ -7,12 +7,15 @@ import {
   ArrowRight,
   CheckCircle2,
   RotateCcw,
-  Wallet,
 } from 'lucide-react';
 import { usePriceStream } from '@/hooks/usePriceStream';
 import { formatMoney, formatPrice } from '@/lib/format';
 import { MagneticAction, SpotlightCard } from '@/components/SpotlightCard';
-import { AnimatedBotsIcon, AnimatedChartIcon } from '@/components/AnimatedIcons';
+import {
+  AnimatedBotsIcon,
+  AnimatedChartIcon,
+  AnimatedWalletIcon,
+} from '@/components/AnimatedIcons';
 
 const SIM_ASSETS = [
   { symbol: 'BTCUSDT', label: 'BTC', fallback: '49642.50', qtyScale: 4 },
@@ -187,7 +190,7 @@ export default function HeroInteractiveTerminal() {
           <SpotlightCard className="tf-card-inner p-4 text-left shadow-xl md:col-span-3 md:translate-y-4">
             <div className="flex items-center justify-between text-[11px] text-slate-400">
               <span>Paper Portfolio</span>
-              <Wallet className="h-3.5 w-3.5 text-emerald-400" />
+              <AnimatedWalletIcon className="h-3.5 w-3.5 text-[#5ef316]" />
             </div>
             <div className="tabular-nums mt-2 text-lg font-bold text-white">
               {portfolioStats.cashFormatted}
