@@ -10,6 +10,7 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import { triggerFeedbackModal } from '@/components/FeedbackWidget';
 import ParticleBrandWatermark from '@/components/ParticleBrandWatermark';
 
 const TRADING_ENGINE_LINKS = [
@@ -218,6 +219,13 @@ export default function Footer() {
               <Link href="/privacy" className="transition hover:text-[#5ef316]">
                 Privacy Policy
               </Link>
+              <button
+                type="button"
+                onClick={triggerFeedbackModal}
+                className="transition hover:text-[#5ef316]"
+              >
+                Feedback
+              </button>
             </div>
           </div>
         </div>
@@ -434,6 +442,15 @@ export default function Footer() {
                       </Link>
                     </li>
                   ))}
+                  <li>
+                    <button
+                      type="button"
+                      onClick={triggerFeedbackModal}
+                      className="transition hover:text-[#5ef316]"
+                    >
+                      Send Feedback
+                    </button>
+                  </li>
                 </ul>
               </div>
 

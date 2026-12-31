@@ -36,7 +36,36 @@ const requireAuth = (req, res, next) => {
   }
 };
 
+/**
+ * Optional authentication: parses valid HttpOnly JWT cookie if present,
+ * setting req.user without blocking unauthenticated visitors.
+ */
+const optionalAuth = (req, res, next) => {
+  const token = req.cookies?.[AUTH_COOKIE_NAME];
+  if (!token) {
+    req.user = null;
+    return next();
+  }
+
+  try {
+    const decoded = jwt.verify(token, env.JWT_SECRET);
+    if (decoded && decoded.sub) {
+      req.user = {
+        userId: decoded.sub,
+        role: decoded.role || 'user',
+      };
+    } else {
+      req.user = null;
+    }
+  } catch {
+    req.user = null;
+  }
+
+  return next();
+};
+
 module.exports = {
   AUTH_COOKIE_NAME,
   requireAuth,
+  optionalAuth,
 };

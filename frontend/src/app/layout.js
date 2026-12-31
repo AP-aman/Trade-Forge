@@ -2,6 +2,7 @@ import './globals.css';
 import { AuthProvider } from '@/context/AuthContext';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
+import FeedbackWidget from '@/components/FeedbackWidget';
 
 export const metadata = {
   title: 'TradeForge — Algorithmic Paper Trading & Backtesting Terminal',
@@ -20,6 +21,7 @@ export default function RootLayout({ children }) {
               {children}
             </main>
             <Footer />
+            <FeedbackWidget />
           </div>
         </AuthProvider>
       </body>
