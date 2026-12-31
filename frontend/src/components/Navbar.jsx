@@ -28,6 +28,7 @@ import {
 import { useAuth } from '@/context/AuthContext';
 import { formatMoney } from '@/lib/format';
 import { FAQ_ITEMS } from '@/components/FaqAccordion';
+import CommandPalette from '@/components/CommandPalette';
 
 const QUICK_SEARCH_ITEMS = [
   {
@@ -167,11 +168,10 @@ export default function Navbar() {
 
   const [activeMenu, setActiveMenu] = useState(null);
   const [selectedGuideId, setSelectedGuideId] = useState('skill-hub');
-  const [searchQuery, setSearchQuery] = useState('');
+  const [commandOpen, setCommandOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const headerRef = useRef(null);
-  const searchInputRef = useRef(null);
   const closeTimerRef = useRef(null);
 
   const cancelCloseTimer = () => {
@@ -196,6 +196,7 @@ export default function Navbar() {
   useEffect(() => {
     cancelCloseTimer();
     setActiveMenu(null);
+    setCommandOpen(false);
     setMobileOpen(false);
   }, [pathname]);
 
@@ -204,33 +205,31 @@ export default function Navbar() {
   }, []);
 
   useEffect(() => {
-    if (activeMenu === 'search') {
-      const timer = window.setTimeout(() => {
-        searchInputRef.current?.focus();
-      }, 40);
-      return () => window.clearTimeout(timer);
-    }
-    return undefined;
-  }, [activeMenu]);
-
-  useEffect(() => {
     const handleOutside = (e) => {
       if (headerRef.current && !headerRef.current.contains(e.target)) {
         setActiveMenu(null);
       }
     };
-    const handleEsc = (e) => {
+    const handleKey = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        cancelCloseTimer();
+        setActiveMenu(null);
+        setCommandOpen((prev) => !prev);
+        return;
+      }
       if (e.key === 'Escape') {
         setActiveMenu(null);
+        setCommandOpen(false);
         setMobileOpen(false);
       }
     };
 
     document.addEventListener('mousedown', handleOutside);
-    document.addEventListener('keydown', handleEsc);
+    document.addEventListener('keydown', handleKey);
     return () => {
       document.removeEventListener('mousedown', handleOutside);
-      document.removeEventListener('keydown', handleEsc);
+      document.removeEventListener('keydown', handleKey);
     };
   }, []);
 
@@ -238,10 +237,6 @@ export default function Navbar() {
     setActiveMenu(null);
     await logout();
     router.push('/');
-  };
-
-  const toggleMenu = (id) => {
-    setActiveMenu((prev) => (prev === id ? null : id));
   };
 
   const closeAndNavigate = (href) => {
@@ -253,15 +248,9 @@ export default function Navbar() {
   const selectedGuide =
     LEARN_GUIDES.find((g) => g.id === selectedGuideId) || LEARN_GUIDES[0];
 
-  const normalizedQuery = searchQuery.trim().toLowerCase();
-  const filteredResults = QUICK_SEARCH_ITEMS.filter((item) => {
-    if (item.category === 'Admin' && !isAdmin) return false;
-    if (!normalizedQuery) return true;
-    return (
-      item.title.toLowerCase().includes(normalizedQuery) ||
-      item.category.toLowerCase().includes(normalizedQuery)
-    );
-  }).slice(0, 6);
+  const paletteItems = QUICK_SEARCH_ITEMS.filter(
+    (item) => !(item.category === 'Admin' && !isAdmin)
+  );
 
   const workspaceMobileLinks = [
     { href: '/', label: 'Terminal', icon: CandlestickChart },
@@ -358,17 +347,26 @@ export default function Navbar() {
             type="button"
             onClick={() => {
               cancelCloseTimer();
-              toggleMenu('search');
+              setActiveMenu(null);
+              setCommandOpen(true);
             }}
-            aria-label="Quick search markets and pages"
-            aria-expanded={activeMenu === 'search'}
-            className={`inline-flex h-7 w-7 items-center justify-center rounded-full transition ${
-              activeMenu === 'search'
+            aria-label="Open command palette (Ctrl+K)"
+            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 transition ${
+              commandOpen
                 ? 'bg-[#5ef316] text-[#08090a]'
                 : 'text-slate-300 hover:bg-[#1f2125] hover:text-[#5ef316]'
             }`}
           >
             <Search className="h-3.5 w-3.5" />
+            <kbd
+              className={`hidden rounded border px-1 py-0.5 font-mono text-[9px] font-semibold xl:inline-block ${
+                commandOpen
+                  ? 'border-[#08090a]/30 text-[#08090a]'
+                  : 'border-[#2f3237] bg-[#0e1012] text-slate-400'
+              }`}
+            >
+              Ctrl K
+            </kbd>
           </button>
         </nav>
 
@@ -1049,53 +1047,21 @@ export default function Navbar() {
               </div>
             )}
 
-            {/* 6. QUICK SEARCH POPOVER */}
-            {activeMenu === 'search' && (
-              <div className="space-y-4">
-                <div className="relative">
-                  <Search className="absolute left-4 top-3.5 h-4 w-4 text-[#5ef316]" />
-                  <input
-                    ref={searchInputRef}
-                    type="text"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search markets (BTC, RELIANCE), indicators (RSI, SMA), or workspace..."
-                    className="w-full rounded-2xl border border-[#2c2e33] bg-[#0a0b0c] py-3 pl-11 pr-4 text-sm text-white placeholder-slate-500 outline-none transition focus:border-[#5ef316]"
-                  />
-                </div>
-
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 md:grid-cols-3">
-                  {filteredResults.map((item) => (
-                    <button
-                      key={item.title}
-                      type="button"
-                      onClick={() =>
-                        closeAndNavigate(
-                          isAuthenticated ? item.authHref : item.href
-                        )
-                      }
-                      className="flex items-center justify-between gap-2 rounded-xl border border-[#242629] bg-[#0b0c0e] px-3.5 py-2.5 text-left transition hover:border-[#5ef316]/60 hover:bg-[#181a1d]"
-                    >
-                      <span className="truncate text-xs font-semibold text-white">
-                        {item.title}
-                      </span>
-                      <span className="shrink-0 rounded bg-[#5ef316]/15 px-1.5 py-0.5 text-[10px] font-semibold text-[#5ef316]">
-                        {item.category}
-                      </span>
-                    </button>
-                  ))}
-                  {filteredResults.length === 0 && (
-                    <p className="col-span-full py-3 text-center text-xs text-slate-400">
-                      No matching markets or tools found for &ldquo;{searchQuery}&rdquo;.
-                    </p>
-                  )}
-                </div>
-              </div>
-            )}
             </div>
           </div>
         </div>
       )}
+
+      <CommandPalette
+        isOpen={commandOpen}
+        onClose={() => setCommandOpen(false)}
+        items={paletteItems}
+        isAuthenticated={isAuthenticated}
+        onSelect={(href) => {
+          setCommandOpen(false);
+          closeAndNavigate(href);
+        }}
+      />
 
       {/* Mobile Navigation Drawer */}
       {!loading && mobileOpen && (
