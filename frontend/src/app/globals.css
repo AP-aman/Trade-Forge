@@ -23,6 +23,11 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+:focus-visible {
+  outline: 2px solid #5ef316;
+  outline-offset: 2px;
+}
+
 /* Parrot green aurora vertical light-rays matching TradeForge dark aesthetic */
 .aurora-rays {
   background:
@@ -661,6 +666,9 @@ body {
   .tf-anim-chart-line,
   .tf-anim-chart-dot,
   .tf-anim-wallet-card,
+  .tf-marquee-track,
+  .tf-step-card-sheen,
+  .tf-aurora-search-filter-border::before,
   .tf-logo,
   .tf-logo-t,
   .tf-logo-f,

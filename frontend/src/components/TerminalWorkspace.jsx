@@ -214,12 +214,14 @@ export default function TerminalWorkspace() {
                 </span>
                 {liveTick && (
                   <span
+                    aria-live="polite"
                     className={`tabular-nums text-xs font-semibold ${
                       isPositive(liveTick.changePercent24h)
                         ? 'text-emerald-400'
                         : 'text-rose-400'
                     }`}
                   >
+                    {isPositive(liveTick.changePercent24h) ? '▲ ' : '▼ '}
                     {formatPercent(liveTick.changePercent24h)} (24h)
                   </span>
                 )}

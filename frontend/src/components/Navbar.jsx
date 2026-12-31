@@ -317,6 +317,9 @@ export default function Navbar() {
                 key={item.id}
                 type="button"
                 onMouseEnter={() => openMenu(item.id)}
+                onFocus={() => {
+                  if (item.id !== 'faq') openMenu(item.id);
+                }}
                 onClick={() => {
                   if (item.id === 'faq') {
                     closeAndNavigate(
@@ -324,7 +327,11 @@ export default function Navbar() {
                     );
                     return;
                   }
-                  openMenu(item.id);
+                  if (isOpen) {
+                    setActiveMenu(null);
+                  } else {
+                    openMenu(item.id);
+                  }
                 }}
                 aria-expanded={isOpen}
                 className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
@@ -1100,6 +1107,7 @@ export default function Navbar() {
                     <Link
                       key={item.href}
                       href={item.href}
+                      aria-current={active ? 'page' : undefined}
                       onClick={() => setMobileOpen(false)}
                       className={`flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium transition ${
                         active
