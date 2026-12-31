@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { usePriceStream } from '@/hooks/usePriceStream';
 import { formatPercent, formatPrice, isNegative, isPositive } from '@/lib/format';
+import FaqAccordion from '@/components/FaqAccordion';
 
 const PREVIEW_CANDLES = [
   { x: 18, yTop: 62, yBot: 94, bull: false },
@@ -1103,6 +1104,11 @@ export default function LandingShowcase() {
             </Link>
           ))}
         </div>
+      </section>
+
+      {/* Frequently Asked Questions Section */}
+      <section id="faq" className="mx-auto max-w-6xl scroll-mt-24 pt-4">
+        <FaqAccordion />
       </section>
     </div>
   );

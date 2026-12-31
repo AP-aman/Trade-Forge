@@ -25,7 +25,7 @@ const ACCOUNT_LEARN_LINKS = [
   { href: '/login', label: 'Sign In to Terminal' },
   { href: '/skill-hub', label: 'Beginner Skill Hub' },
   { href: '/skill-hub#backtest-metrics', label: 'Backtesting Guide' },
-  { href: '/skill-hub#wallet-faq', label: 'Wallet & Risk FAQ' },
+  { href: '/faq', label: 'FAQ & Risk Answers' },
 ];
 
 const WORKSPACE_ABOUT_LINKS = [

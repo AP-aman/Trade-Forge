@@ -27,6 +27,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { formatMoney } from '@/lib/format';
+import { FAQ_ITEMS } from '@/components/FaqAccordion';
 
 const QUICK_SEARCH_ITEMS = [
   {
@@ -102,6 +103,12 @@ const QUICK_SEARCH_ITEMS = [
     authHref: '/strategies',
   },
   {
+    title: 'FAQ — Frequently Asked Questions',
+    category: 'Learn',
+    href: '/#faq',
+    authHref: '/faq',
+  },
+  {
     title: 'Admin Governance Panel',
     category: 'Admin',
     href: '/admin',
@@ -136,7 +143,7 @@ const LEARN_GUIDES = [
   },
   {
     id: 'wallet',
-    href: '/skill-hub#wallet-faq',
+    href: '/faq',
     label: 'Paper Wallet FAQ',
     title: 'Paper Wallet & Virtual Capital Rules',
     summary:
@@ -149,6 +156,7 @@ const PILL_ITEMS = [
   { id: 'studio', label: 'Quant Studio' },
   { id: 'learn', label: 'Learn & Support' },
   { id: 'about', label: 'About' },
+  { id: 'faq', label: 'FAQ' },
   { id: 'bonus', label: 'Free ₹1L', dot: true },
 ];
 
@@ -317,7 +325,15 @@ export default function Navbar() {
                 key={item.id}
                 type="button"
                 onMouseEnter={() => openMenu(item.id)}
-                onClick={() => openMenu(item.id)}
+                onClick={() => {
+                  if (item.id === 'faq') {
+                    closeAndNavigate(
+                      isAuthenticated || pathname !== '/' ? '/faq' : '/#faq'
+                    );
+                    return;
+                  }
+                  openMenu(item.id);
+                }}
                 aria-expanded={isOpen}
                 className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
                   isOpen
@@ -921,7 +937,68 @@ export default function Navbar() {
               </div>
             )}
 
-            {/* 5. FREE ₹1L BONUS PANEL */}
+            {/* 5. FAQ MEGA-MENU */}
+            {activeMenu === 'faq' && (
+              <div className="grid grid-cols-12 gap-6">
+                <div className="col-span-7 space-y-3">
+                  <div className="text-[11px] font-medium uppercase tracking-wider text-slate-500">
+                    Top questions answered
+                  </div>
+                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                    {FAQ_ITEMS.slice(0, 4).map((faq) => (
+                      <button
+                        key={faq.id}
+                        type="button"
+                        onClick={() =>
+                          closeAndNavigate(
+                            isAuthenticated || pathname !== '/' ? '/faq' : '/#faq'
+                          )
+                        }
+                        className="rounded-xl border border-[#26282b] bg-[#0b0c0e] p-3 text-left transition hover:border-[#5ef316]/60"
+                      >
+                        <span className="font-mono text-[10px] font-semibold uppercase text-[#5ef316]">
+                          {faq.tag}
+                        </span>
+                        <div className="mt-1 line-clamp-2 text-xs font-semibold text-white">
+                          {faq.q}
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="col-span-5 flex flex-col justify-between rounded-2xl bg-[#5ef316] p-6 text-[#08090a]">
+                  <div>
+                    <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#08090a]/75">
+                      <HelpCircle className="h-3.5 w-3.5" />
+                      Help &amp; FAQ
+                    </div>
+                    <h3 className="mt-2 text-2xl font-extrabold leading-tight text-[#08090a]">
+                      Quick answers, zero confusion
+                    </h3>
+                    <p className="mt-1.5 text-xs font-medium text-[#08090a]/80">
+                      Learn how paper capital, live price feeds, limit locking,
+                      and automated bots work.
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      closeAndNavigate(
+                        isAuthenticated || pathname !== '/' ? '/faq' : '/#faq'
+                      )
+                    }
+                    className="mt-5 inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-[#08090a] py-2.5 text-xs font-bold text-white transition hover:bg-[#1b1d20]"
+                  >
+                    <span>View All FAQs</span>
+                    <ArrowRight className="h-3.5 w-3.5 text-[#5ef316]" />
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* 6. FREE ₹1L BONUS PANEL */}
             {activeMenu === 'bonus' && (
               <div className="grid grid-cols-12 items-center gap-6">
                 <div className="col-span-7 space-y-3">
@@ -1093,11 +1170,19 @@ export default function Navbar() {
                   <ChevronDown className="-rotate-90 h-3.5 w-3.5 text-[#5ef316]" />
                 </Link>
                 <Link
+                  href="/faq"
+                  onClick={() => setMobileOpen(false)}
+                  className="flex items-center justify-between rounded-xl border border-[#242629] bg-[#141517] px-3 py-2.5 text-xs font-semibold text-white"
+                >
+                  <span>FAQ</span>
+                  <ChevronDown className="-rotate-90 h-3.5 w-3.5 text-[#5ef316]" />
+                </Link>
+                <Link
                   href="/register"
                   onClick={() => setMobileOpen(false)}
-                  className="flex items-center justify-between rounded-xl bg-[#5ef316] px-3 py-2.5 text-xs font-bold text-[#08090a]"
+                  className="col-span-2 flex items-center justify-between rounded-xl bg-[#5ef316] px-3 py-2.5 text-xs font-bold text-[#08090a]"
                 >
-                  <span>Free ₹1L</span>
+                  <span>Free ₹1L Demo Wallet</span>
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
