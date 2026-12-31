@@ -5,6 +5,7 @@ const Order = require('./Order');
 const Transaction = require('./Transaction');
 const Strategy = require('./Strategy');
 const BacktestResult = require('./BacktestResult');
+const Feedback = require('./Feedback');
 const decimal = require('./decimal');
 
 module.exports = {
@@ -15,5 +16,6 @@ module.exports = {
   Transaction,
   Strategy,
   BacktestResult,
+  Feedback,
   ...decimal,
 };

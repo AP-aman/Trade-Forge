@@ -125,6 +125,14 @@ export const strategyApi = {
   listBacktests: (limit = 20) => apiRequest(`/backtests?limit=${limit}`),
 };
 
+export const feedbackApi = {
+  submit: (payload) =>
+    apiRequest('/feedback', {
+      method: 'POST',
+      body: payload,
+    }),
+};
+
 export const adminApi = {
   getStats: () => apiRequest('/admin/stats'),
   getUsers: (params = {}) => {
@@ -139,5 +147,19 @@ export const adminApi = {
   resetWallet: (userId) =>
     apiRequest(`/admin/users/${encodeURIComponent(userId)}/reset-wallet`, {
       method: 'POST',
+    }),
+  getFeedback: (params = {}) => {
+    const qs = new URLSearchParams();
+    if (params.page) qs.set('page', String(params.page));
+    if (params.limit) qs.set('limit', String(params.limit));
+    if (params.status) qs.set('status', params.status);
+    if (params.category) qs.set('category', params.category);
+    const suffix = qs.toString() ? `?${qs.toString()}` : '';
+    return apiRequest(`/admin/feedback${suffix}`);
+  },
+  updateFeedbackStatus: (id, status) =>
+    apiRequest(`/admin/feedback/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      body: { status },
     }),
 };

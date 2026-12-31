@@ -1,5 +1,6 @@
 const express = require('express');
 const adminController = require('../controllers/admin.controller');
+const feedbackController = require('../controllers/feedback.controller');
 const { requireAuth } = require('../middlewares/auth.middleware');
 const { requireRole } = require('../middlewares/rbac.middleware');
 const { validate } = require('../middlewares/validate.middleware');
@@ -7,6 +8,11 @@ const {
   listUsersQuerySchema,
   userIdParamSchema,
 } = require('../validations/admin.validation');
+const {
+  listFeedbackQuerySchema,
+  updateFeedbackStatusSchema,
+  feedbackIdParamSchema,
+} = require('../validations/feedback.validation');
 
 const router = express.Router();
 
@@ -25,6 +31,19 @@ router.post(
   '/users/:id/reset-wallet',
   validate(userIdParamSchema, 'params'),
   adminController.resetWallet
+);
+
+router.get(
+  '/feedback',
+  validate(listFeedbackQuerySchema, 'query'),
+  feedbackController.listFeedback
+);
+
+router.patch(
+  '/feedback/:id',
+  validate(feedbackIdParamSchema, 'params'),
+  validate(updateFeedbackStatusSchema, 'body'),
+  feedbackController.updateStatus
 );
 
 module.exports = router;

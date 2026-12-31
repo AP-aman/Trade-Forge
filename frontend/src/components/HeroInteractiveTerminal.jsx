@@ -5,15 +5,17 @@ import Link from 'next/link';
 import Decimal from 'decimal.js';
 import {
   ArrowRight,
-  Bot,
-  CandlestickChart,
   CheckCircle2,
   RotateCcw,
-  Wallet,
 } from 'lucide-react';
 import { usePriceStream } from '@/hooks/usePriceStream';
 import { formatMoney, formatPrice } from '@/lib/format';
 import { MagneticAction, SpotlightCard } from '@/components/SpotlightCard';
+import {
+  AnimatedBotsIcon,
+  AnimatedChartIcon,
+  AnimatedWalletIcon,
+} from '@/components/AnimatedIcons';
 
 const SIM_ASSETS = [
   { symbol: 'BTCUSDT', label: 'BTC', fallback: '49642.50', qtyScale: 4 },
@@ -188,7 +190,7 @@ export default function HeroInteractiveTerminal() {
           <SpotlightCard className="tf-card-inner p-4 text-left shadow-xl md:col-span-3 md:translate-y-4">
             <div className="flex items-center justify-between text-[11px] text-slate-400">
               <span>Paper Portfolio</span>
-              <Wallet className="h-3.5 w-3.5 text-emerald-400" />
+              <AnimatedWalletIcon className="h-3.5 w-3.5 text-[#5ef316]" />
             </div>
             <div className="tabular-nums mt-2 text-lg font-bold text-white">
               {portfolioStats.cashFormatted}
@@ -219,7 +221,7 @@ export default function HeroInteractiveTerminal() {
           <div className="rounded-2xl border border-emerald-500/35 bg-[#0b0c0d] p-4 sm:p-5 text-left shadow-2xl shadow-emerald-950/30 md:col-span-6">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#232528] pb-3">
               <div className="flex items-center gap-2">
-                <CandlestickChart className="h-4 w-4 text-emerald-400" />
+                <AnimatedChartIcon className="h-4 w-4 text-[#5ef316]" />
                 <div className="flex items-center gap-1 rounded-lg bg-[#141618] p-0.5">
                   {SIM_ASSETS.map((a) => (
                     <button
@@ -386,7 +388,7 @@ export default function HeroInteractiveTerminal() {
           <SpotlightCard className="tf-card-inner p-4 text-left shadow-xl md:col-span-3 md:translate-y-4">
             <div className="flex items-center justify-between text-[11px] text-slate-400">
               <span>Algo Studio</span>
-              <Bot className="h-3.5 w-3.5 text-emerald-400" />
+              <AnimatedBotsIcon className="h-4 w-5 text-[#5ef316]" />
             </div>
             <div className="mt-1.5 flex items-center gap-1">
               {HERO_STRATEGIES.map((s) => (

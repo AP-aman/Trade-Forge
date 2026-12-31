@@ -14,6 +14,7 @@ const tradeRoutes = require('./routes/trade.routes');
 const portfolioRoutes = require('./routes/portfolio.routes');
 const strategyRoutes = require('./routes/strategy.routes');
 const adminRoutes = require('./routes/admin.routes');
+const feedbackRoutes = require('./routes/feedback.routes');
 const {
   notFoundHandler,
   errorHandler,
@@ -83,6 +84,7 @@ app.get('/health', (req, res) => {
 
 // API v1 routes
 app.use('/api/v1/auth', authRoutes);
+app.use('/api/v1/feedback', feedbackRoutes);
 app.use('/api/v1', priceRoutes);
 app.use('/api/v1', tradeRoutes);
 app.use('/api/v1', portfolioRoutes);

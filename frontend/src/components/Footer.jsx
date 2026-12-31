@@ -5,11 +5,13 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
-  Activity,
   ArrowUpRight,
   ChevronRight,
+  MessageSquarePlus,
 } from 'lucide-react';
+import { TradeForgeMark } from '@/components/TradeForgeLogo';
 import { useAuth } from '@/context/AuthContext';
+import { triggerFeedbackModal } from '@/components/FeedbackWidget';
 import ParticleBrandWatermark from '@/components/ParticleBrandWatermark';
 
 const TRADING_ENGINE_LINKS = [
@@ -34,6 +36,7 @@ const WORKSPACE_ABOUT_LINKS = [
   { href: '/portfolio', label: 'Top Traders Leaderboard' },
   { href: '/admin', label: 'Admin Governance' },
   { href: '/#features', label: 'Platform Architecture' },
+  { href: '/privacy', label: 'Privacy Policy' },
 ];
 
 const WATER_SHIMMER_WIDTHS = [
@@ -214,6 +217,16 @@ export default function Footer() {
               <Link href="/skill-hub" className="transition hover:text-[#5ef316]">
                 Skill Hub
               </Link>
+              <Link href="/privacy" className="transition hover:text-[#5ef316]">
+                Privacy Policy
+              </Link>
+              <button
+                type="button"
+                onClick={triggerFeedbackModal}
+                className="transition hover:text-[#5ef316]"
+              >
+                Feedback
+              </button>
             </div>
           </div>
         </div>
@@ -226,7 +239,7 @@ export default function Footer() {
       <FooterHorizonBackdrop />
 
       <div className="relative z-10 mx-auto max-w-[1440px] px-4 pb-10 pt-16 sm:px-6">
-        {/* Top Row: Platform Summary + Quick Terminal QR Card */}
+        {/* Top Row: Platform Summary + Interactive Website Feedback CTA Card */}
         <div className="flex flex-col items-start justify-between gap-6 border-b border-white/[0.08] pb-10 md:flex-row md:items-center">
           <div>
             <h3 className="text-base font-bold text-white">
@@ -237,37 +250,24 @@ export default function Footer() {
             </p>
           </div>
 
-          <Link
-            href="/register"
-            className="flex items-center gap-4 rounded-2xl border border-[#26282b] bg-[#0b0c0d] p-3.5 transition hover:border-[#5ef316]/50"
+          <button
+            type="button"
+            onClick={triggerFeedbackModal}
+            className="group flex items-center gap-4 rounded-2xl border border-[#26282b] bg-[#0b0c0d] p-3.5 text-left transition hover:border-[#5ef316]/60 hover:bg-[#101314]"
           >
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-white p-1.5">
-              <svg viewBox="0 0 36 36" className="h-full w-full" aria-hidden="true">
-                <rect x="2" y="2" width="11" height="11" rx="2" stroke="#08090a" strokeWidth="2.5" fill="none" />
-                <rect x="5.5" y="5.5" width="4" height="4" fill="#08090a" />
-                <rect x="23" y="2" width="11" height="11" rx="2" stroke="#08090a" strokeWidth="2.5" fill="none" />
-                <rect x="26.5" y="5.5" width="4" height="4" fill="#08090a" />
-                <rect x="2" y="23" width="11" height="11" rx="2" stroke="#08090a" strokeWidth="2.5" fill="none" />
-                <rect x="5.5" y="26.5" width="4" height="4" fill="#08090a" />
-                <rect x="16" y="4" width="4" height="4" fill="#08090a" />
-                <rect x="16" y="12" width="4" height="6" fill="#08090a" />
-                <rect x="23" y="17" width="5" height="5" fill="#08090a" />
-                <rect x="29" y="25" width="5" height="9" fill="#08090a" />
-                <rect x="17" y="24" width="6" height="4" fill="#36b505" />
-              </svg>
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[#5ef316]/35 bg-[#5ef316]/10 text-[#5ef316] transition group-hover:scale-105 group-hover:bg-[#5ef316]/20">
+              <MessageSquarePlus className="h-6 w-6" />
             </div>
             <div>
               <div className="text-sm font-bold leading-snug text-white">
-                Your market sandbox
-                <br />
-                is in your hands
+                Got a bug or UI idea?
               </div>
               <div className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-[#5ef316]">
-                Launch demo account
-                <ChevronRight className="h-3.5 w-3.5" />
+                Share website feedback
+                <ChevronRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
               </div>
             </div>
-          </Link>
+          </button>
         </div>
 
         {/* ALOMA-Style Split 2-Box Architectural Footer: 3D Developer Card (Left) + Links Card (Right) */}
@@ -304,9 +304,9 @@ export default function Footer() {
                 className="relative flex items-center justify-between gap-2"
                 style={{ transform: 'translateZ(20px)' }}
               >
-                <div className="flex items-center gap-2">
-                  <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#08090a] text-[#5ef316]">
-                    <Activity className="h-4 w-4 stroke-[2.5]" />
+                <div className="group flex cursor-pointer items-center gap-2">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#08090a] p-1 transition-transform duration-300 group-hover:scale-105">
+                    <TradeForgeMark size={22} />
                   </div>
                   <span className="text-base font-extrabold tracking-tight text-[#08090a]">
                     TradeForge
@@ -390,9 +390,9 @@ export default function Footer() {
             {/* Floating Rotated 3D Parrot-Green TradeForge Cube */}
             <div
               aria-hidden="true"
-              className="hidden h-14 w-14 rotate-12 items-center justify-center rounded-2xl border border-[#b5ff80]/60 bg-gradient-to-br from-[#5ef316] to-[#9eff6b] text-[#08090a] shadow-[0_16px_36px_rgba(94,243,22,0.35)] sm:absolute sm:-top-5 sm:right-6 sm:flex"
+              className="group hidden h-14 w-14 rotate-12 cursor-pointer items-center justify-center rounded-2xl border-2 border-[#5ef316]/75 bg-[#0c0e0f] p-2 shadow-[0_16px_36px_rgba(94,243,22,0.28)] transition-all duration-300 hover:rotate-0 hover:scale-110 hover:border-[#5ef316] hover:shadow-[0_20px_44px_rgba(94,243,22,0.45)] sm:absolute sm:-top-5 sm:right-6 sm:flex"
             >
-              <Activity className="h-7 w-7 stroke-[2.5]" />
+              <TradeForgeMark size={32} />
             </div>
 
             {/* 3 Organized Link Columns (Zero Wrapping Clutter) */}
@@ -430,6 +430,15 @@ export default function Footer() {
                       </Link>
                     </li>
                   ))}
+                  <li>
+                    <button
+                      type="button"
+                      onClick={triggerFeedbackModal}
+                      className="transition hover:text-[#5ef316]"
+                    >
+                      Send Feedback
+                    </button>
+                  </li>
                 </ul>
               </div>
 
@@ -503,6 +512,9 @@ export default function Footer() {
           <div className="flex flex-wrap items-center gap-6">
             <span>Paper Trading Mode</span>
             <span>Zero Real-Money Risk</span>
+            <Link href="/privacy" className="transition hover:text-[#5ef316]">
+              Privacy Policy
+            </Link>
             <span>© {new Date().getFullYear()} TradeForge</span>
           </div>
         </div>

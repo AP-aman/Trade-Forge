@@ -1,9 +1,9 @@
 'use client';
 
-import { Activity } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import LandingShowcase from '@/components/LandingShowcase';
 import TerminalWorkspace from '@/components/TerminalWorkspace';
+import { TradeForgeMark } from '@/components/TradeForgeLogo';
 
 export default function HomePage() {
   const { isAuthenticated, loading } = useAuth();
@@ -11,8 +11,8 @@ export default function HomePage() {
   if (loading) {
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3 text-slate-400">
-        <div className="flex h-10 w-10 animate-pulse items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400 ring-1 ring-emerald-500/30">
-          <Activity className="h-5 w-5" />
+        <div className="flex h-11 w-11 animate-pulse items-center justify-center rounded-xl border border-[#5ef316]/35 bg-[#0e1012] p-1.5 shadow-[0_0_20px_rgba(94,243,22,0.18)]">
+          <TradeForgeMark size={26} />
         </div>
         <p className="text-xs">Loading TradeForge workspace...</p>
       </div>

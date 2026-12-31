@@ -10,12 +10,14 @@ const redisConfig = require('../config/redis');
 
 const TRADE_RATE_WINDOW_MS = 60_000;
 const TRADE_RATE_MAX_REQUESTS = 10;
+const FEEDBACK_RATE_WINDOW_MS = 10 * 60_000;
+const FEEDBACK_RATE_MAX_REQUESTS = 5;
 
 /**
  * Lazy store proxy so rateLimit() can be constructed at app initialization
  * without opening eager Redis connections during unit tests.
  */
-const createLazyTradeStore = () => {
+const createLazyRateLimitStore = (prefix) => {
   let savedOptions = null;
   let redisStore = null;
   let memoryStore = null;
@@ -28,7 +30,7 @@ const createLazyTradeStore = () => {
       if (!redisStore) {
         redisStore = new RedisStore({
           sendCommand: (...args) => redisConfig.redis.call(...args),
-          prefix: 'rl:trade:',
+          prefix,
         });
         if (savedOptions) redisStore.init(savedOptions);
       }
@@ -58,11 +60,7 @@ const createLazyTradeStore = () => {
   };
 };
 
-const createTradeRateLimiter = ({
-  windowMs = TRADE_RATE_WINDOW_MS,
-  limit = TRADE_RATE_MAX_REQUESTS,
-  store,
-} = {}) =>
+const createScopedRateLimiter = ({ windowMs, limit, store, message }) =>
   rateLimit({
     windowMs,
     limit,
@@ -77,18 +75,51 @@ const createTradeRateLimiter = ({
         data: null,
         error: {
           code: 'RATE_LIMIT_EXCEEDED',
-          message: `Too many trade requests. Maximum ${limit} trades per minute allowed.`,
+          message,
         },
       }),
   });
 
+const createTradeRateLimiter = ({
+  windowMs = TRADE_RATE_WINDOW_MS,
+  limit = TRADE_RATE_MAX_REQUESTS,
+  store,
+} = {}) =>
+  createScopedRateLimiter({
+    windowMs,
+    limit,
+    store,
+    message: `Too many trade requests. Maximum ${limit} trades per minute allowed.`,
+  });
+
+const createFeedbackRateLimiter = ({
+  windowMs = FEEDBACK_RATE_WINDOW_MS,
+  limit = FEEDBACK_RATE_MAX_REQUESTS,
+  store,
+} = {}) =>
+  createScopedRateLimiter({
+    windowMs,
+    limit,
+    store,
+    message:
+      'Too many feedback submissions. Please wait a few minutes before sending more.',
+  });
+
 const tradeRateLimiter = createTradeRateLimiter({
-  store: createLazyTradeStore(),
+  store: createLazyRateLimitStore('rl:trade:'),
+});
+
+const feedbackRateLimiter = createFeedbackRateLimiter({
+  store: createLazyRateLimitStore('rl:feedback:'),
 });
 
 module.exports = {
   TRADE_RATE_WINDOW_MS,
   TRADE_RATE_MAX_REQUESTS,
+  FEEDBACK_RATE_WINDOW_MS,
+  FEEDBACK_RATE_MAX_REQUESTS,
   createTradeRateLimiter,
+  createFeedbackRateLimiter,
   tradeRateLimiter,
+  feedbackRateLimiter,
 };

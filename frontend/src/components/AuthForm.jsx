@@ -3,7 +3,8 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Activity, Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff } from 'lucide-react';
+import { TradeForgeBrandLockup } from '@/components/TradeForgeLogo';
 import { useAuth } from '@/context/AuthContext';
 
 const API_BASE =
@@ -178,13 +179,8 @@ export default function AuthForm({ mode = 'login' }) {
         <div className="relative px-7 pb-7 pt-9">
           {/* Top Brand Lockup & Welcome Heading */}
           <div className="mb-6 text-center">
-            <div className="mb-3.5 inline-flex items-center justify-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-[#5ef316] to-[#36b505] text-[#08090a] shadow-md shadow-[#5ef316]/30">
-                <Activity className="h-4 w-4 stroke-[2.6]" />
-              </div>
-              <span className="text-lg font-bold tracking-tight text-white">
-                Trade<span className="text-emerald-400">Forge</span>
-              </span>
+            <div className="mb-4 flex justify-center">
+              <TradeForgeBrandLockup size={36} showTagline />
             </div>
 
             <h1 className="text-2xl font-bold tracking-tight text-white">

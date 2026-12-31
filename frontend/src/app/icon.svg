@@ -1,0 +1,19 @@
+<svg width="64" height="64" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="tGrad" x1="8" y1="81" x2="62" y2="25" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#cbd5e1" />
+      <stop offset="100%" stop-color="#ffffff" />
+    </linearGradient>
+    <linearGradient id="fGrad" x1="26" y1="95" x2="93" y2="6" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#36b505" />
+      <stop offset="55%" stop-color="#5ef316" />
+      <stop offset="100%" stop-color="#9eff6b" />
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="96" height="96" rx="22" fill="#08090a" stroke="#5ef316" stroke-opacity="0.45" stroke-width="3" />
+  <g transform="translate(8 8) scale(0.84)">
+    <path d="M8 35L18 25H62L53 35H38.5L29.5 72.5L17 81L28 35H8Z" fill="url(#tGrad)" />
+    <path d="M39.5 39H77.5L70 48H45.5L43.8 55.5H64L58 63H42L37 84L26 95L39.5 39Z" fill="url(#fGrad)" />
+    <path d="M54 34.5L74.5 16.5L67 12.5L93 6L84.5 31.5L81.5 23L61.5 41Z" fill="url(#fGrad)" />
+  </g>
+</svg>

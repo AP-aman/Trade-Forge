@@ -10,21 +10,6 @@ const ICON_X = 16;
 const ICON_Y = 40;
 const ICON_SIZE = 128;
 
-function drawRoundedRectPath(ctx, x, y, w, h, r) {
-  if (typeof ctx.roundRect === 'function') {
-    ctx.beginPath();
-    ctx.roundRect(x, y, w, h, r);
-    return;
-  }
-  ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.arcTo(x + w, y, x + w, y + h, r);
-  ctx.arcTo(x + w, y + h, x, y + h, r);
-  ctx.arcTo(x, y + h, x, y, r);
-  ctx.arcTo(x, y, x + w, y, r);
-  ctx.closePath();
-}
-
 /**
  * Samples pixel coordinates from the TradeForge icon + wordmark into physics particles
  * so the watermark renders deterministically across fonts and screen sizes.
@@ -38,36 +23,52 @@ function createParticles(reducedMotion) {
 
   ctx.clearRect(0, 0, LOGICAL_W, LOGICAL_H);
 
-  // Draw TradeForge rounded square emblem + heartbeat pulse
+  // Draw custom TradeForge TF + Breakout Arrow monogram scaled into ICON_SIZE box
   ctx.save();
-  ctx.strokeStyle = '#5ef316';
-  ctx.lineWidth = 6.5;
-  drawRoundedRectPath(ctx, ICON_X, ICON_Y, ICON_SIZE, ICON_SIZE, 34);
-  ctx.stroke();
+  ctx.translate(ICON_X, ICON_Y);
+  const emblemScale = ICON_SIZE / 100;
+  ctx.scale(emblemScale, emblemScale);
 
-  ctx.fillStyle = 'rgba(94, 243, 22, 0.22)';
-  drawRoundedRectPath(
-    ctx,
-    ICON_X + 6,
-    ICON_Y + 6,
-    ICON_SIZE - 12,
-    ICON_SIZE - 12,
-    28
-  );
+  // Slanted metallic T (silver-white channel -> neutral particles)
+  ctx.fillStyle = '#e2e8f0';
+  ctx.beginPath();
+  ctx.moveTo(8, 35);
+  ctx.lineTo(18, 25);
+  ctx.lineTo(62, 25);
+  ctx.lineTo(53, 35);
+  ctx.lineTo(38.5, 35);
+  ctx.lineTo(29.5, 72.5);
+  ctx.lineTo(17, 81);
+  ctx.lineTo(28, 35);
+  ctx.closePath();
   ctx.fill();
 
-  ctx.strokeStyle = '#8bff4d';
-  ctx.lineWidth = 8.5;
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
+  // Slanted F + Breakout Arrow (parrot-green channel -> bright green particles)
+  ctx.fillStyle = '#5ef316';
   ctx.beginPath();
-  ctx.moveTo(ICON_X + 24, ICON_Y + 66);
-  ctx.lineTo(ICON_X + 44, ICON_Y + 66);
-  ctx.lineTo(ICON_X + 58, ICON_Y + 30);
-  ctx.lineTo(ICON_X + 74, ICON_Y + 98);
-  ctx.lineTo(ICON_X + 90, ICON_Y + 50);
-  ctx.lineTo(ICON_X + 106, ICON_Y + 66);
-  ctx.stroke();
+  ctx.moveTo(39.5, 39);
+  ctx.lineTo(77.5, 39);
+  ctx.lineTo(70, 48);
+  ctx.lineTo(45.5, 48);
+  ctx.lineTo(43.8, 55.5);
+  ctx.lineTo(64, 55.5);
+  ctx.lineTo(58, 63);
+  ctx.lineTo(42, 63);
+  ctx.lineTo(37, 84);
+  ctx.lineTo(26, 95);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.moveTo(54, 34.5);
+  ctx.lineTo(74.5, 16.5);
+  ctx.lineTo(67, 12.5);
+  ctx.lineTo(93, 6);
+  ctx.lineTo(84.5, 31.5);
+  ctx.lineTo(81.5, 23);
+  ctx.lineTo(61.5, 41);
+  ctx.closePath();
+  ctx.fill();
   ctx.restore();
 
   // Measure & fit "TradeForge" dynamically so it never clips on any OS font

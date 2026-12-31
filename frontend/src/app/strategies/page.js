@@ -2,11 +2,12 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Bot, Play, Power, Trash2 } from 'lucide-react';
+import { Play, Power, Trash2 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { strategyApi } from '@/lib/api';
 import { formatDateTime, formatMoney, formatPercent, isPositive } from '@/lib/format';
 import EquityCurveChart from '@/components/EquityCurveChart';
+import { AnimatedBotsIcon } from '@/components/AnimatedIcons';
 
 const SYMBOLS = ['BTCUSDT', 'ETHUSDT', 'SOLUSDT', 'RELIANCE', 'TCS', 'INFY'];
 const INDICATORS = ['SMA', 'EMA', 'RSI', 'BOLLINGER'];
@@ -174,7 +175,7 @@ export default function StrategiesPage() {
           className="tf-card space-y-3 p-4 lg:col-span-4"
         >
           <div className="flex items-center gap-2 border-b border-[#242629] pb-2">
-            <Bot className="h-4 w-4 text-emerald-400" />
+            <AnimatedBotsIcon className="h-4 w-5 text-[#5ef316]" />
             <h2 className="text-sm font-semibold text-white">Create Algo Strategy</h2>
           </div>
 
