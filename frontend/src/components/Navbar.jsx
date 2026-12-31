@@ -256,6 +256,9 @@ export default function Navbar() {
     { href: '/', label: 'Terminal', icon: AnimatedChartIcon },
     { href: '/portfolio', label: 'Portfolio', icon: Briefcase },
     { href: '/strategies', label: 'Algo Studio', icon: AnimatedBotsIcon },
+    { href: '/skill-hub', label: 'Skill Hub', icon: BookOpen },
+    { href: '/order-types', label: 'Order Types', icon: Layers },
+    { href: '/faq', label: 'FAQ', icon: HelpCircle },
   ];
   if (isAdmin) {
     workspaceMobileLinks.push({
@@ -270,7 +273,7 @@ export default function Navbar() {
       ref={headerRef}
       onMouseEnter={cancelCloseTimer}
       onMouseLeave={() => {
-        if (activeMenu && activeMenu !== 'search') {
+        if (activeMenu) {
           scheduleClose();
         }
       }}
@@ -296,7 +299,7 @@ export default function Navbar() {
             <span className="text-base font-bold tracking-tight text-white">
               Trade<span className="text-[#5ef316] transition-colors duration-300 group-hover:text-[#8bff4d]">Forge</span>
             </span>
-            <span className="ml-2 hidden rounded-md border border-[#2a2c30] bg-[#141517] px-1.5 py-0.5 text-[10px] font-medium text-slate-400 xl:inline-block">
+            <span className="ml-2 hidden rounded-md border border-[#2a2c30] bg-[#141517] px-1.5 py-0.5 text-[10px] font-medium text-slate-400 2xl:inline-block">
               PAPER QUANT
             </span>
           </div>
@@ -305,7 +308,7 @@ export default function Navbar() {
         {/* Olymptrade-Inspired Centered Floating Pill Navigation */}
         <nav
           aria-label="Primary menu"
-          className="hidden items-center gap-1 rounded-full border border-[#2a2c30] bg-[#161719]/95 px-2.5 py-1.5 shadow-xl lg:flex"
+          className="hidden items-center gap-0.5 whitespace-nowrap rounded-full border border-[#2a2c30] bg-[#161719]/95 px-2 py-1.5 shadow-xl lg:flex xl:gap-1 xl:px-2.5"
         >
           {PILL_ITEMS.map((item) => {
             const isOpen = activeMenu === item.id;
@@ -314,6 +317,9 @@ export default function Navbar() {
                 key={item.id}
                 type="button"
                 onMouseEnter={() => openMenu(item.id)}
+                onFocus={() => {
+                  if (item.id !== 'faq') openMenu(item.id);
+                }}
                 onClick={() => {
                   if (item.id === 'faq') {
                     closeAndNavigate(
@@ -321,10 +327,14 @@ export default function Navbar() {
                     );
                     return;
                   }
-                  openMenu(item.id);
+                  if (isOpen) {
+                    setActiveMenu(null);
+                  } else {
+                    openMenu(item.id);
+                  }
                 }}
                 aria-expanded={isOpen}
-                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
+                className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1.5 text-xs font-medium transition xl:px-3.5 ${
                   isOpen
                     ? 'bg-[#25272b] text-white'
                     : 'text-slate-300 hover:bg-[#1f2125] hover:text-white'
@@ -359,7 +369,7 @@ export default function Navbar() {
           >
             <Search className="h-3.5 w-3.5" />
             <kbd
-              className={`hidden rounded border px-1 py-0.5 font-mono text-[9px] font-semibold xl:inline-block ${
+              className={`hidden whitespace-nowrap rounded border px-1.5 py-0.5 font-mono text-[9px] font-semibold xl:inline-block ${
                 commandOpen
                   ? 'border-[#08090a]/30 text-[#08090a]'
                   : 'border-[#2f3237] bg-[#0e1012] text-slate-400'
@@ -422,17 +432,30 @@ export default function Navbar() {
             </div>
           )}
 
-          {/* Mobile Drawer Trigger */}
+          {/* Mobile Quick Search + Drawer Trigger */}
           {!loading && (
-            <button
-              type="button"
-              onClick={() => setMobileOpen((prev) => !prev)}
-              aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-              aria-expanded={mobileOpen}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#2a2c30] bg-[#161719] text-slate-300 transition hover:border-[#5ef316]/50 hover:text-white lg:hidden"
-            >
-              {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-            </button>
+            <div className="flex items-center gap-1.5 lg:hidden">
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileOpen(false);
+                  setCommandOpen(true);
+                }}
+                aria-label="Open quick search"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#2a2c30] bg-[#161719] text-slate-300 transition hover:border-[#5ef316]/50 hover:text-[#5ef316]"
+              >
+                <Search className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setMobileOpen((prev) => !prev)}
+                aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+                aria-expanded={mobileOpen}
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#2a2c30] bg-[#161719] text-slate-300 transition hover:border-[#5ef316]/50 hover:text-white"
+              >
+                {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+              </button>
+            </div>
           )}
         </div>
       </div>
@@ -444,9 +467,7 @@ export default function Navbar() {
           <div
             aria-hidden="true"
             onClick={() => setActiveMenu(null)}
-            onMouseEnter={() => {
-              if (activeMenu !== 'search') scheduleClose();
-            }}
+            onMouseEnter={scheduleClose}
             className="absolute inset-x-0 top-0 z-10 h-screen bg-black/60 backdrop-blur-[2px]"
           />
 
@@ -465,8 +486,10 @@ export default function Navbar() {
                     className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-[#5ef316]/15 blur-2xl"
                   />
                   <div className="relative flex justify-end">
-                    <span className="rounded-xl border border-[#2a2c30] bg-[#161719] px-3 py-1 font-mono text-sm font-bold text-[#5ef316]">
-                      +₹14,280
+                    <span className="rounded-xl border border-[#2a2c30] bg-[#161719] px-3 py-1 font-mono text-xs font-bold text-[#5ef316]">
+                      {isAuthenticated
+                        ? formatMoney(wallet?.balance || '0', wallet?.currency || 'INR')
+                        : '₹1,00,000 Virtual'}
                     </span>
                   </div>
                   <div className="relative mt-8">
@@ -1084,6 +1107,7 @@ export default function Navbar() {
                     <Link
                       key={item.href}
                       href={item.href}
+                      aria-current={active ? 'page' : undefined}
                       onClick={() => setMobileOpen(false)}
                       className={`flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium transition ${
                         active

@@ -10,10 +10,10 @@ import { MagneticAction, SpotlightCard } from '@/components/SpotlightCard';
 import { AnimatedChartIcon } from '@/components/AnimatedIcons';
 
 const ASSETS = [
-  { symbol: 'BTCUSDT', label: 'BTC / USDT', fallbackPrice: '49642.50', qtyPrecision: 4 },
-  { symbol: 'ETHUSDT', label: 'ETH / USDT', fallbackPrice: '2840.20', qtyPrecision: 4 },
-  { symbol: 'RELIANCE', label: 'RELIANCE (NSE)', fallbackPrice: '2984.50', qtyPrecision: 2 },
-  { symbol: 'TCS', label: 'TCS (NSE)', fallbackPrice: '4120.75', qtyPrecision: 2 },
+  { symbol: 'BTCUSDT', label: 'BTC / USDT', quoteCurrency: 'USDT', fallbackPrice: '49642.50', qtyPrecision: 4 },
+  { symbol: 'ETHUSDT', label: 'ETH / USDT', quoteCurrency: 'USDT', fallbackPrice: '2840.20', qtyPrecision: 4 },
+  { symbol: 'RELIANCE', label: 'RELIANCE (NSE)', quoteCurrency: 'INR', fallbackPrice: '2984.50', qtyPrecision: 2 },
+  { symbol: 'TCS', label: 'TCS (NSE)', quoteCurrency: 'INR', fallbackPrice: '4120.75', qtyPrecision: 2 },
 ];
 
 const REWARD_RATIOS = [1.5, 2, 3, 4];
@@ -175,17 +175,19 @@ export default function RiskCalculatorSection() {
                 <span>{selectedSymbol} Live Estimate</span>
               </div>
               <span className="tabular-nums rounded-md bg-[#16181b] px-2 py-0.5 font-mono text-[11px] text-[#5ef316]">
-                Spot: {formatPrice(rawPrice)}
+                Spot: {formatPrice(rawPrice)} {pricesBySymbol?.[selectedSymbol]?.quoteCurrency || assetMeta.quoteCurrency}
               </span>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div className="rounded-xl border border-[#202226] bg-[#121315] p-3.5">
-                <div className="text-[11px] text-slate-400">Est. Order Qty</div>
+                <div className="text-[11px] text-slate-400">Est. Paper Qty</div>
                 <div className="tabular-nums mt-1 font-mono text-lg font-extrabold text-white">
                   {quantity}
                 </div>
-                <div className="text-[10px] text-slate-500">{selectedSymbol} units</div>
+                <div className="text-[10px] text-slate-500">
+                  {selectedSymbol} (1:1 paper pool)
+                </div>
               </div>
 
               <div className="rounded-xl border border-rose-500/25 bg-rose-500/[0.06] p-3.5">

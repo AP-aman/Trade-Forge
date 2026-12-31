@@ -1,7 +1,16 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { Bell, Clock, History, RefreshCw, XCircle } from 'lucide-react';
+import {
+  AlertTriangle,
+  Bell,
+  Clock,
+  History,
+  RefreshCw,
+  WifiOff,
+  X,
+  XCircle,
+} from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { usePriceStream } from '@/hooks/usePriceStream';
 import { marketApi, portfolioApi, tradeApi } from '@/lib/api';
@@ -19,73 +28,91 @@ const INTERVALS = ['1m', '5m', '15m', '1h', '1d'];
 
 export default function TerminalWorkspace() {
   const { isAuthenticated, updateWallet, refreshProfile } = useAuth();
-  const { pricesBySymbol, priceList, status: wsStatus } = usePriceStream();
+  const {
+    pricesBySymbol,
+    priceList,
+    status: wsStatus,
+    reconnectAttempt,
+    retryNow,
+  } = usePriceStream();
 
   const [selectedSymbol, setSelectedSymbol] = useState('BTCUSDT');
   const [interval, setInterval] = useState('1d');
   const [candles, setCandles] = useState([]);
   const [chartMeta, setChartMeta] = useState(null);
   const [chartLoading, setChartLoading] = useState(false);
+  const [chartError, setChartError] = useState(null);
 
   const [activeTab, setActiveTab] = useState('open');
   const [orders, setOrders] = useState([]);
   const [notifications, setNotifications] = useState([]);
   const [holdingsMap, setHoldingsMap] = useState({});
   const [cancellingId, setCancellingId] = useState(null);
+  const [activityError, setActivityError] = useState(null);
 
   const loadCandles = useCallback(async (sym, tf) => {
     setChartLoading(true);
+    setChartError(null);
     try {
       const data = await marketApi.getCandles(sym, tf, 100);
       setCandles(data.candles || []);
       setChartMeta({ source: data.source, isSimulated: data.isSimulated });
-    } catch {
+    } catch (err) {
       setCandles([]);
+      setChartError(err.message || 'Unable to load candlestick history.');
     } finally {
       setChartLoading(false);
     }
   }, []);
 
-  const loadAccountActivity = useCallback(async () => {
-    if (!isAuthenticated) {
-      setOrders([]);
-      setNotifications([]);
-      setHoldingsMap({});
-      return;
-    }
-
-    try {
-      const [ordData, notifData, portData] = await Promise.all([
-        tradeApi.getOrders({ limit: 40 }),
-        portfolioApi.getNotifications(),
-        portfolioApi.getSummary(),
-      ]);
-
-      setOrders(ordData.orders || []);
-      setNotifications(notifData.notifications || []);
-
-      const nextHoldings = {};
-      for (const h of portData.holdings || []) {
-        nextHoldings[h.symbol] = h.quantity;
+  const loadAccountActivity = useCallback(
+    async ({ showErrors = false } = {}) => {
+      if (!isAuthenticated) {
+        setOrders([]);
+        setNotifications([]);
+        setHoldingsMap({});
+        return;
       }
-      setHoldingsMap(nextHoldings);
-    } catch {
-      // Transient fetch errors are tolerated on background refreshes
-    }
-  }, [isAuthenticated]);
+
+      try {
+        const [ordData, notifData, portData] = await Promise.all([
+          tradeApi.getOrders({ limit: 40 }),
+          portfolioApi.getNotifications(),
+          portfolioApi.getSummary(),
+        ]);
+
+        setOrders(ordData.orders || []);
+        setNotifications(notifData.notifications || []);
+
+        const nextHoldings = {};
+        for (const h of portData.holdings || []) {
+          nextHoldings[h.symbol] = h.quantity;
+        }
+        setHoldingsMap(nextHoldings);
+        setActivityError(null);
+      } catch (err) {
+        if (showErrors) {
+          setActivityError(
+            err.message || 'Could not refresh orders and portfolio positions.'
+          );
+        }
+      }
+    },
+    [isAuthenticated]
+  );
 
   useEffect(() => {
     loadCandles(selectedSymbol, interval);
   }, [selectedSymbol, interval, loadCandles]);
 
   useEffect(() => {
-    loadAccountActivity();
+    loadAccountActivity({ showErrors: true });
   }, [loadAccountActivity]);
 
   useEffect(() => {
     if (!isAuthenticated) return undefined;
     const timer = window.setInterval(() => {
-      loadAccountActivity();
+      loadAccountActivity({ showErrors: false });
       refreshProfile();
     }, 5000);
     return () => window.clearInterval(timer);
@@ -93,10 +120,13 @@ export default function TerminalWorkspace() {
 
   const handleCancelOrder = async (orderId) => {
     setCancellingId(orderId);
+    setActivityError(null);
     try {
       const data = await tradeApi.cancelOrder(orderId);
       if (data?.wallet) updateWallet(data.wallet);
-      await loadAccountActivity();
+      await loadAccountActivity({ showErrors: true });
+    } catch (err) {
+      setActivityError(err.message || 'Failed to cancel order. Please try again.');
     } finally {
       setCancellingId(null);
     }
@@ -104,9 +134,53 @@ export default function TerminalWorkspace() {
 
   const liveTick = pricesBySymbol[selectedSymbol] || null;
   const openOrders = orders.filter((o) => o.status === 'OPEN');
+  const openOrdersForSymbol = openOrders.filter((o) => o.symbol === selectedSymbol);
 
   return (
     <div className="space-y-4">
+      {wsStatus !== 'connected' && wsStatus !== 'connecting' && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-amber-500/35 bg-amber-500/10 px-4 py-2 text-xs text-amber-200"
+        >
+          <div className="flex items-center gap-2">
+            <WifiOff className="h-4 w-4 text-amber-400" />
+            <span>
+              Market feed {wsStatus === 'disconnected' ? 'disconnected' : 'reconnecting'}
+              {reconnectAttempt > 0 ? ` (attempt ${reconnectAttempt})` : ''} — cached spot prices active.
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={retryNow}
+            className="rounded-lg border border-amber-400/40 bg-[#08090a] px-3 py-1 text-[11px] font-semibold text-amber-300 transition hover:border-amber-300"
+          >
+            Reconnect Now
+          </button>
+        </div>
+      )}
+
+      {activityError && (
+        <div
+          role="alert"
+          className="flex items-center justify-between gap-3 rounded-2xl border border-rose-500/40 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-300"
+        >
+          <div className="flex items-center gap-2">
+            <AlertTriangle className="h-4 w-4 shrink-0" />
+            <span>{activityError}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setActivityError(null)}
+            aria-label="Dismiss error banner"
+            className="rounded p-0.5 text-rose-300 hover:bg-rose-500/20"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      )}
+
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         {/* Watchlist */}
         <div className="lg:col-span-3">
@@ -140,12 +214,14 @@ export default function TerminalWorkspace() {
                 </span>
                 {liveTick && (
                   <span
+                    aria-live="polite"
                     className={`tabular-nums text-xs font-semibold ${
                       isPositive(liveTick.changePercent24h)
                         ? 'text-emerald-400'
                         : 'text-rose-400'
                     }`}
                   >
+                    {isPositive(liveTick.changePercent24h) ? '▲ ' : '▼ '}
                     {formatPercent(liveTick.changePercent24h)} (24h)
                   </span>
                 )}
@@ -157,6 +233,7 @@ export default function TerminalWorkspace() {
                 <button
                   key={tf}
                   type="button"
+                  aria-pressed={interval === tf}
                   onClick={() => setInterval(tf)}
                   className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
                     interval === tf
@@ -170,6 +247,7 @@ export default function TerminalWorkspace() {
               <button
                 type="button"
                 onClick={() => loadCandles(selectedSymbol, interval)}
+                aria-label="Refresh candles"
                 title="Refresh Candles"
                 className="ml-1 rounded p-1 text-slate-400 hover:text-white"
               >
@@ -180,7 +258,14 @@ export default function TerminalWorkspace() {
             </div>
           </div>
 
-          <TradingChart candles={candles} livePrice={liveTick?.price || null} />
+          <TradingChart
+            candles={candles}
+            livePrice={liveTick?.price || null}
+            openOrders={openOrdersForSymbol}
+            loading={chartLoading}
+            error={chartError}
+            onRetry={() => loadCandles(selectedSymbol, interval)}
+          />
         </div>
 
         {/* Order Ticket */}
@@ -189,7 +274,7 @@ export default function TerminalWorkspace() {
             symbol={selectedSymbol}
             liveTick={liveTick}
             heldQuantity={holdingsMap[selectedSymbol] || '0'}
-            onTradeSuccess={() => loadAccountActivity()}
+            onTradeSuccess={() => loadAccountActivity({ showErrors: true })}
           />
         </div>
       </div>
@@ -197,9 +282,11 @@ export default function TerminalWorkspace() {
       {/* Bottom Orders & Notifications Dock */}
       <section className="tf-card overflow-hidden">
         <div className="flex items-center justify-between border-b border-[#242629] px-4 py-2.5">
-          <div className="flex items-center gap-2">
+          <div role="tablist" aria-label="Order activity tabs" className="flex items-center gap-2">
             <button
               type="button"
+              role="tab"
+              aria-selected={activeTab === 'open'}
               onClick={() => setActiveTab('open')}
               className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
                 activeTab === 'open'
@@ -212,6 +299,8 @@ export default function TerminalWorkspace() {
             </button>
             <button
               type="button"
+              role="tab"
+              aria-selected={activeTab === 'history'}
               onClick={() => setActiveTab('history')}
               className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
                 activeTab === 'history'
@@ -224,6 +313,8 @@ export default function TerminalWorkspace() {
             </button>
             <button
               type="button"
+              role="tab"
+              aria-selected={activeTab === 'alerts'}
               onClick={() => setActiveTab('alerts')}
               className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
                 activeTab === 'alerts'
@@ -337,7 +428,7 @@ export default function TerminalWorkspace() {
                             className="inline-flex items-center gap-1 rounded border border-rose-500/40 bg-rose-500/10 px-2 py-1 text-[11px] font-medium text-rose-300 hover:bg-rose-500/20 disabled:opacity-50"
                           >
                             <XCircle className="h-3 w-3" />
-                            Cancel
+                            {cancellingId === order._id ? 'Cancelling...' : 'Cancel'}
                           </button>
                         </td>
                       )}

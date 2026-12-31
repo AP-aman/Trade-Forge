@@ -18,9 +18,9 @@ import {
 } from '@/components/AnimatedIcons';
 
 const SIM_ASSETS = [
-  { symbol: 'BTCUSDT', label: 'BTC', fallback: '49642.50', qtyScale: 4 },
-  { symbol: 'ETHUSDT', label: 'ETH', fallback: '2840.20', qtyScale: 3 },
-  { symbol: 'RELIANCE', label: 'REL', fallback: '2984.50', qtyScale: 2 },
+  { symbol: 'BTCUSDT', label: 'BTC', quoteCurrency: 'USDT', fallback: '49642.50', qtyScale: 4 },
+  { symbol: 'ETHUSDT', label: 'ETH', quoteCurrency: 'USDT', fallback: '2840.20', qtyScale: 3 },
+  { symbol: 'RELIANCE', label: 'REL', quoteCurrency: 'INR', fallback: '2984.50', qtyScale: 2 },
 ];
 
 const HERO_CANDLES = [
@@ -55,6 +55,7 @@ export default function HeroInteractiveTerminal() {
   const { pricesBySymbol } = usePriceStream();
   const [symbol, setSymbol] = useState('BTCUSDT');
   const [orderType, setOrderType] = useState('MARKET');
+  const [limitTarget, setLimitTarget] = useState('');
   const [amount, setAmount] = useState(25000);
   const [cash, setCash] = useState(INITIAL_CASH);
   const [holdings, setHoldings] = useState(INITIAL_HOLDINGS);
@@ -64,6 +65,8 @@ export default function HeroInteractiveTerminal() {
 
   const activeAsset = SIM_ASSETS.find((a) => a.symbol === symbol) || SIM_ASSETS[0];
   const currentPrice = pricesBySymbol?.[symbol]?.price || activeAsset.fallback;
+  const activeQuoteCurrency =
+    pricesBySymbol?.[symbol]?.quoteCurrency || activeAsset.quoteCurrency;
 
   const portfolioStats = useMemo(() => {
     let holdingsVal = new Decimal(0);
@@ -83,7 +86,21 @@ export default function HeroInteractiveTerminal() {
   }, [cash, holdings, pricesBySymbol]);
 
   const executeSimulatedOrder = (side) => {
-    const px = new Decimal(currentPrice);
+    const execPriceStr =
+      orderType === 'LIMIT' && limitTarget.trim()
+        ? limitTarget.trim()
+        : currentPrice;
+    let px;
+    try {
+      px = new Decimal(execPriceStr);
+      if (!px.isFinite() || px.lte(0)) {
+        setFeedback({ ok: false, msg: 'Enter a valid Limit Target price > 0.' });
+        return;
+      }
+    } catch {
+      setFeedback({ ok: false, msg: 'Invalid numeric Limit price.' });
+      return;
+    }
     const orderBudget = new Decimal(amount);
     if (px.lte(0)) return;
 
@@ -106,7 +123,7 @@ export default function HeroInteractiveTerminal() {
       setHoldings((prev) => ({ ...prev, [symbol]: nextQty }));
       setFeedback({
         ok: true,
-        msg: `${orderType} BUY filled: +${orderQty.toFixed(activeAsset.qtyScale)} ${symbol} @ ${formatPrice(currentPrice)}`,
+        msg: `${orderType} BUY simulated: +${orderQty.toFixed(activeAsset.qtyScale)} ${symbol} @ ${formatPrice(px.toFixed(2))} ${activeQuoteCurrency}`,
       });
       return;
     }
@@ -129,7 +146,7 @@ export default function HeroInteractiveTerminal() {
     setHoldings((prev) => ({ ...prev, [symbol]: nextQty }));
     setFeedback({
       ok: true,
-      msg: `${orderType} SELL filled: -${sellQty.toFixed(activeAsset.qtyScale)} ${symbol} (+${formatMoney(proceeds.toFixed(2))})`,
+      msg: `${orderType} SELL simulated: -${sellQty.toFixed(activeAsset.qtyScale)} ${symbol} (+${formatMoney(proceeds.toFixed(2))})`,
     });
   };
 
@@ -227,7 +244,10 @@ export default function HeroInteractiveTerminal() {
                     <button
                       key={a.symbol}
                       type="button"
-                      onClick={() => setSymbol(a.symbol)}
+                      onClick={() => {
+                        setSymbol(a.symbol);
+                        setLimitTarget('');
+                      }}
                       className={`rounded-md px-2 py-0.5 font-mono text-[10px] font-bold transition ${
                         symbol === a.symbol
                           ? 'bg-[#5ef316] text-[#08090a]'
@@ -239,7 +259,8 @@ export default function HeroInteractiveTerminal() {
                   ))}
                 </div>
                 <span className="tabular-nums font-mono text-[11px] font-semibold text-white">
-                  {formatPrice(currentPrice)}
+                  {formatPrice(currentPrice)}{' '}
+                  <span className="text-[9px] text-slate-400">{activeQuoteCurrency}</span>
                 </span>
               </div>
 
@@ -247,12 +268,29 @@ export default function HeroInteractiveTerminal() {
                 <button
                   type="button"
                   onClick={() =>
-                    setOrderType((t) => (t === 'MARKET' ? 'LIMIT' : 'MARKET'))
+                    setOrderType((t) => {
+                      const next = t === 'MARKET' ? 'LIMIT' : 'MARKET';
+                      if (next === 'LIMIT' && !limitTarget) {
+                        setLimitTarget(String(currentPrice));
+                      }
+                      return next;
+                    })
                   }
                   className="rounded-md border border-[#2a2c30] bg-[#141618] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#5ef316] transition hover:border-[#5ef316]/60"
                 >
                   {orderType}
                 </button>
+                {orderType === 'LIMIT' && (
+                  <input
+                    type="text"
+                    inputMode="decimal"
+                    value={limitTarget}
+                    onChange={(e) => setLimitTarget(e.target.value)}
+                    aria-label="Simulated Limit Price"
+                    placeholder={String(currentPrice)}
+                    className="tabular-nums w-20 rounded-md border border-[#5ef316]/45 bg-[#141618] px-1.5 py-0.5 font-mono text-[10px] text-white outline-none focus:border-[#5ef316]"
+                  />
+                )}
                 <button
                   type="button"
                   onClick={resetSandbox}
@@ -290,8 +328,13 @@ export default function HeroInteractiveTerminal() {
                   return (
                     <g
                       key={c.x}
-                      className="cursor-crosshair"
+                      tabIndex={0}
+                      role="button"
+                      aria-label={`Candle ${idx + 1}: Open ${c.o}, Close ${c.c}`}
+                      className="cursor-crosshair outline-none"
                       onMouseEnter={() => setHoverCandleIdx(idx)}
+                      onFocus={() => setHoverCandleIdx(idx)}
+                      onClick={() => setHoverCandleIdx(idx)}
                     >
                       {active && (
                         <line
@@ -367,6 +410,8 @@ export default function HeroInteractiveTerminal() {
 
             {feedback ? (
               <div
+                role="status"
+                aria-live="polite"
                 className={`mt-2.5 flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 font-mono text-[10px] ${
                   feedback.ok
                     ? 'border-[#5ef316]/35 bg-[#5ef316]/10 text-[#8bff4d]'

@@ -429,8 +429,13 @@ export default function BentoFeatureShowcase() {
                     return (
                       <g
                         key={`${chartAsset}-${c.x}`}
-                        className="cursor-crosshair"
+                        tabIndex={0}
+                        role="button"
+                        aria-label={`${chartAsset} candle ${idx + 1}: Open ${c.o}, High ${c.h}, Low ${c.l}, Close ${c.c}`}
+                        className="cursor-crosshair outline-none"
                         onMouseEnter={() => setHoverIdx(idx)}
+                        onFocus={() => setHoverIdx(idx)}
+                        onClick={() => setHoverIdx(idx)}
                       >
                         {active && (
                           <line

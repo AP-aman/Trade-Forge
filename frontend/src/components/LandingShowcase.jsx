@@ -47,6 +47,12 @@ export default function LandingShowcase() {
 
   useEffect(() => {
     if (hoveredStep !== null) return undefined;
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return undefined;
+    }
     const timer = window.setInterval(() => {
       setActiveStep((prev) => (prev + 1) % 3);
     }, 2600);
@@ -382,6 +388,7 @@ export default function LandingShowcase() {
                 key={`cov-${idx}`}
                 href={href}
                 onMouseEnter={() => setHoveredStep(idx)}
+                onFocus={() => setHoveredStep(idx)}
                 onClick={(e) => {
                   if (!isCenter) {
                     e.preventDefault();

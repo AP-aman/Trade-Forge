@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Eye, EyeOff } from 'lucide-react';
+import { Check, Copy, Eye, EyeOff } from 'lucide-react';
 import { TradeForgeBrandLockup } from '@/components/TradeForgeLogo';
 import { useAuth } from '@/context/AuthContext';
 
@@ -17,7 +17,7 @@ const OAUTH_ERROR_MESSAGES = {
     'Google Sign-In needs GOOGLE_CLIENT_ID & GOOGLE_CLIENT_SECRET in backend/.env.',
   cancelled: 'Google Sign-In was cancelled.',
   invalid_state:
-    'Google Sign-In session expired or crossed browser windows. Please click "Continue with Google" again right here in this browser.',
+    'Google Sign-In started in a different browser window (e.g. editor preview), so your Chrome session did not have the security cookie. Click "Continue with Google" above right here in this browser to sign in.',
   auth_failed: 'Could not complete Google Sign-In. Please try again.',
 };
 
@@ -61,6 +61,8 @@ export default function AuthForm({ mode = 'login' }) {
   const [submitted, setSubmitted] = useState(false);
   const [serverError, setServerError] = useState(null);
   const [oauthErrorCode, setOauthErrorCode] = useState(null);
+  const [webviewBlockedHint, setWebviewBlockedHint] = useState(false);
+  const [copiedLoginUrl, setCopiedLoginUrl] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
@@ -69,9 +71,6 @@ export default function AuthForm({ mode = 'login' }) {
     const oauthErr = params.get('oauthError');
     if (oauthErr) {
       setOauthErrorCode(oauthErr);
-      setServerError(
-        OAUTH_ERROR_MESSAGES[oauthErr] || 'Authentication error occurred.'
-      );
     }
   }, []);
 
@@ -151,7 +150,28 @@ export default function AuthForm({ mode = 'login' }) {
 
   const handleGoogleLogin = () => {
     setServerError(null);
+    if (
+      typeof navigator !== 'undefined' &&
+      /\bAntigravity\b/i.test(navigator.userAgent)
+    ) {
+      setWebviewBlockedHint(true);
+      return;
+    }
     window.location.href = `${API_BASE}/auth/google`;
+  };
+
+  const handleCopyLoginUrl = async () => {
+    const targetUrl =
+      typeof window !== 'undefined'
+        ? `${window.location.origin}${window.location.pathname}`
+        : 'http://localhost:3000/login';
+    try {
+      await navigator.clipboard.writeText(targetUrl);
+      setCopiedLoginUrl(true);
+      window.setTimeout(() => setCopiedLoginUrl(false), 2000);
+    } catch {
+      setCopiedLoginUrl(false);
+    }
   };
 
   const inputClass = (hasErr) =>
@@ -202,6 +222,79 @@ export default function AuthForm({ mode = 'login' }) {
             <GoogleIcon />
             <span>Continue with Google</span>
           </button>
+
+          {webviewBlockedHint && (
+            <div className="mt-3 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3.5 py-2.5 text-xs text-amber-200">
+              <p className="font-semibold text-amber-300">
+                Open this page in Chrome for Google Sign-In
+              </p>
+              <p className="mt-1 leading-relaxed text-amber-100/90">
+                Antigravity&apos;s preview pane hands Google login off to Chrome,
+                which splits browser cookies. Open this URL directly in Chrome
+                so sign-in finishes cleanly.
+              </p>
+              <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleCopyLoginUrl}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-amber-400/40 bg-[#08090a] px-2.5 py-1 font-mono text-[11px] font-semibold text-[#5ef316] transition hover:border-[#5ef316]"
+                >
+                  {copiedLoginUrl ? (
+                    <>
+                      <Check className="h-3 w-3" />
+                      Copied!
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-3 w-3" />
+                      Copy Chrome URL
+                    </>
+                  )}
+                </button>
+                <a
+                  href={`${API_BASE}/auth/google`}
+                  className="font-mono text-[11px] text-slate-300 underline hover:text-white"
+                >
+                  Continue anyway
+                </a>
+              </div>
+            </div>
+          )}
+
+          {oauthErrorCode && (
+            <div className="mt-3 rounded-xl border border-[#ef5350]/40 bg-[#ef5350]/10 px-3.5 py-2.5 text-xs text-[#ef5350]">
+              <p>
+                {OAUTH_ERROR_MESSAGES[oauthErrorCode] ||
+                  'Authentication error occurred.'}
+              </p>
+              {isAuthenticated && user?.email && (
+                <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-[#ef5350]/25 pt-2 text-[11px] text-slate-300">
+                  <span>
+                    Active session:{' '}
+                    <strong className="text-white">{user.email}</strong> (
+                    {user.role}). Retrying Google Sign-In above will switch accounts.
+                  </span>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      await logout();
+                      setOauthErrorCode(null);
+                      if (typeof window !== 'undefined') {
+                        window.history.replaceState(
+                          null,
+                          '',
+                          window.location.pathname
+                        );
+                      }
+                    }}
+                    className="font-semibold text-emerald-400 hover:text-emerald-300"
+                  >
+                    Logout first
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
 
           <div className="my-5 flex items-center gap-3 text-xs text-slate-500">
             <div className="h-px flex-1 bg-[#242629]" />
@@ -309,32 +402,6 @@ export default function AuthForm({ mode = 'login' }) {
             {serverError && (
               <div className="rounded-xl border border-[#ef5350]/40 bg-[#ef5350]/10 px-3.5 py-2.5 text-xs text-[#ef5350]">
                 <p>{serverError}</p>
-                {oauthErrorCode && isAuthenticated && user?.email && (
-                  <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-[#ef5350]/25 pt-2 text-[11px] text-slate-300">
-                    <span>
-                      Active session: <strong className="text-white">{user.email}</strong>{' '}
-                      ({user.role}). Retrying Google Sign-In above will switch accounts.
-                    </span>
-                    <button
-                      type="button"
-                      onClick={async () => {
-                        await logout();
-                        setServerError(null);
-                        setOauthErrorCode(null);
-                        if (typeof window !== 'undefined') {
-                          window.history.replaceState(
-                            null,
-                            '',
-                            window.location.pathname
-                          );
-                        }
-                      }}
-                      className="font-semibold text-emerald-400 hover:text-emerald-300"
-                    >
-                      Logout first
-                    </button>
-                  </div>
-                )}
               </div>
             )}
 

@@ -11,6 +11,8 @@ import {
   Star,
 } from 'lucide-react';
 import AuroraSearchInput from '@/components/AuroraSearchInput';
+import ConfirmModal from '@/components/ConfirmModal';
+import PageSkeleton from '@/components/PageSkeleton';
 import { useAuth } from '@/context/AuthContext';
 import { adminApi } from '@/lib/api';
 import { formatMoney } from '@/lib/format';
@@ -43,20 +45,61 @@ const FEEDBACK_CATEGORY_LABELS = {
   OTHER: 'Other',
 };
 
+function PaginationBar({ page, totalPages, onPageChange }) {
+  if (totalPages <= 1) return null;
+  return (
+    <div className="mt-3 flex items-center justify-end gap-2 text-xs">
+      <button
+        type="button"
+        disabled={page <= 1}
+        onClick={() => onPageChange(Math.max(1, page - 1))}
+        className="rounded border border-[#2a2c30] px-2.5 py-1 text-slate-300 disabled:opacity-40"
+      >
+        Prev
+      </button>
+      <span className="text-slate-400">
+        Page {page} / {totalPages}
+      </span>
+      <button
+        type="button"
+        disabled={page >= totalPages}
+        onClick={() => onPageChange(page + 1)}
+        className="rounded border border-[#2a2c30] px-2.5 py-1 text-slate-300 disabled:opacity-40"
+      >
+        Next
+      </button>
+    </div>
+  );
+}
+
 export default function AdminPage() {
   const router = useRouter();
   const { isAuthenticated, isAdmin, loading: authLoading } = useAuth();
   const [stats, setStats] = useState(null);
   const [users, setUsers] = useState([]);
   const [search, setSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   const [roleFilter, setRoleFilter] = useState('');
+  const [usersPage, setUsersPage] = useState(1);
+  const [usersPagination, setUsersPagination] = useState({ page: 1, totalPages: 1, total: 0 });
   const [resettingId, setResettingId] = useState(null);
+  const [pendingResetUser, setPendingResetUser] = useState(null);
   const [userFeedbackList, setUserFeedbackList] = useState([]);
   const [feedbackSummary, setFeedbackSummary] = useState(null);
   const [feedbackStatusFilter, setFeedbackStatusFilter] = useState('');
+  const [fbPage, setFbPage] = useState(1);
+  const [fbPagination, setFbPagination] = useState({ page: 1, totalPages: 1, total: 0 });
   const [updatingFeedbackId, setUpdatingFeedbackId] = useState(null);
   const [feedback, setFeedback] = useState(null);
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      setUsersPage(1);
+      setDebouncedSearch(search.trim());
+    }, 300);
+    return () => window.clearTimeout(t);
+  }, [search]);
 
   const loadAdminData = useCallback(async () => {
     if (!isAuthenticated || !isAdmin) return;
@@ -65,27 +108,32 @@ export default function AdminPage() {
       const [statsData, usersData, fbData] = await Promise.all([
         adminApi.getStats(),
         adminApi.getUsers({
-          limit: 30,
-          ...(search.trim() ? { search: search.trim() } : {}),
+          page: usersPage,
+          limit: 20,
+          ...(debouncedSearch ? { search: debouncedSearch } : {}),
           ...(roleFilter ? { role: roleFilter } : {}),
         }),
         adminApi.getFeedback({
-          limit: 30,
+          page: fbPage,
+          limit: 20,
           ...(feedbackStatusFilter ? { status: feedbackStatusFilter } : {}),
         }),
       ]);
       setStats(statsData);
       setUsers(usersData.users || []);
+      setUsersPagination(usersData.pagination || { page: 1, totalPages: 1, total: 0 });
       setUserFeedbackList(fbData.feedback || []);
       setFeedbackSummary(fbData.summary || null);
+      setFbPagination(fbData.pagination || { page: 1, totalPages: 1, total: 0 });
     } catch (err) {
       setFeedback({ type: 'error', message: err.message });
     } finally {
       setLoading(false);
     }
-  }, [isAuthenticated, isAdmin, search, roleFilter, feedbackStatusFilter]);
+  }, [isAuthenticated, isAdmin, usersPage, debouncedSearch, roleFilter, fbPage, feedbackStatusFilter]);
 
   const cycleRoleFilter = () => {
+    setUsersPage(1);
     setRoleFilter((prev) => {
       const idx = ROLE_CYCLE.indexOf(prev);
       return ROLE_CYCLE[(idx + 1) % ROLE_CYCLE.length];
@@ -102,11 +150,17 @@ export default function AdminPage() {
     }
   }, [authLoading, isAuthenticated, isAdmin, loadAdminData, router]);
 
-  if (authLoading || !isAuthenticated) {
+  if (authLoading) {
+    return <PageSkeleton variant="admin" />;
+  }
+
+  if (!isAuthenticated) {
     return null;
   }
 
-  const handleResetWallet = async (targetUser) => {
+  const handleResetWallet = async () => {
+    if (!pendingResetUser) return;
+    const targetUser = pendingResetUser;
     setResettingId(targetUser._id);
     setFeedback(null);
     try {
@@ -115,6 +169,7 @@ export default function AdminPage() {
         type: 'success',
         message: `Fairly reset ${targetUser.email} to ₹1,00,000 (${res.resetSummary.cancelledOpenOrders} open orders cancelled).`,
       });
+      setPendingResetUser(null);
       await loadAdminData();
     } catch (err) {
       setFeedback({ type: 'error', message: err.message });
@@ -268,7 +323,14 @@ export default function AdminPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-[#202226]">
-              {users.map((u) => (
+              {users.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="py-6 text-center text-slate-400">
+                    No accounts match your search or role filter.
+                  </td>
+                </tr>
+              ) : (
+                users.map((u) => (
                 <tr key={u._id} className="hover:bg-[#181a1d]/70">
                   <td className="py-2.5 font-semibold text-white">{u.name}</td>
                   <td className="py-2.5 text-slate-300">{u.email}</td>
@@ -296,7 +358,7 @@ export default function AdminPage() {
                       <button
                         type="button"
                         disabled={resettingId === u._id}
-                        onClick={() => handleResetWallet(u)}
+                        onClick={() => setPendingResetUser(u)}
                         className="inline-flex items-center gap-1 rounded-md border border-amber-500/40 bg-amber-500/10 px-2.5 py-1 text-[11px] font-semibold text-amber-300 hover:bg-amber-500/20 disabled:opacity-50"
                       >
                         <RotateCcw className="h-3 w-3" />
@@ -305,10 +367,17 @@ export default function AdminPage() {
                     )}
                   </td>
                 </tr>
-              ))}
+              ))
+              )}
             </tbody>
           </table>
         </div>
+
+        <PaginationBar
+          page={usersPagination.page}
+          totalPages={usersPagination.totalPages}
+          onPageChange={setUsersPage}
+        />
       </section>
 
       {/* Website Feedback Inbox */}
@@ -338,7 +407,10 @@ export default function AdminPage() {
                 <button
                   key={filterOption.value || 'ALL'}
                   type="button"
-                  onClick={() => setFeedbackStatusFilter(filterOption.value)}
+                  onClick={() => {
+                    setFbPage(1);
+                    setFeedbackStatusFilter(filterOption.value);
+                  }}
                   className={`rounded-full border px-3 py-1 text-[11px] font-semibold transition ${
                     active
                       ? 'border-[#5ef316] bg-[#5ef316] text-[#08090a]'
@@ -442,7 +514,28 @@ export default function AdminPage() {
             ))}
           </div>
         )}
+
+        <PaginationBar
+          page={fbPagination.page}
+          totalPages={fbPagination.totalPages}
+          onPageChange={setFbPage}
+        />
       </section>
+
+      <ConfirmModal
+        open={Boolean(pendingResetUser)}
+        title="Reset Trader Paper Wallet?"
+        description={
+          pendingResetUser
+            ? `This will cancel all open orders and restore ${pendingResetUser.email}'s paper cash to ₹1,00,000 inside an ACID transaction.`
+            : ''
+        }
+        confirmLabel="Reset to ₹1,00,000"
+        variant="warning"
+        busy={Boolean(pendingResetUser && resettingId === pendingResetUser._id)}
+        onCancel={() => setPendingResetUser(null)}
+        onConfirm={handleResetWallet}
+      />
     </div>
   );
 }
