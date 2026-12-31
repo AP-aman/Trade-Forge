@@ -34,6 +34,7 @@ const WORKSPACE_ABOUT_LINKS = [
   { href: '/portfolio', label: 'Top Traders Leaderboard' },
   { href: '/admin', label: 'Admin Governance' },
   { href: '/#features', label: 'Platform Architecture' },
+  { href: '/privacy', label: 'Privacy Policy' },
 ];
 
 const WATER_SHIMMER_WIDTHS = [
@@ -213,6 +214,9 @@ export default function Footer() {
               </Link>
               <Link href="/skill-hub" className="transition hover:text-[#5ef316]">
                 Skill Hub
+              </Link>
+              <Link href="/privacy" className="transition hover:text-[#5ef316]">
+                Privacy Policy
               </Link>
             </div>
           </div>
@@ -503,6 +507,9 @@ export default function Footer() {
           <div className="flex flex-wrap items-center gap-6">
             <span>Paper Trading Mode</span>
             <span>Zero Real-Money Risk</span>
+            <Link href="/privacy" className="transition hover:text-[#5ef316]">
+              Privacy Policy
+            </Link>
             <span>© {new Date().getFullYear()} TradeForge</span>
           </div>
         </div>
