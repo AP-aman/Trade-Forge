@@ -134,6 +134,7 @@ export default function TerminalWorkspace() {
 
   const liveTick = pricesBySymbol[selectedSymbol] || null;
   const openOrders = orders.filter((o) => o.status === 'OPEN');
+  const openOrdersForSymbol = openOrders.filter((o) => o.symbol === selectedSymbol);
 
   return (
     <div className="space-y-4">
@@ -258,6 +259,7 @@ export default function TerminalWorkspace() {
           <TradingChart
             candles={candles}
             livePrice={liveTick?.price || null}
+            openOrders={openOrdersForSymbol}
             loading={chartLoading}
             error={chartError}
             onRetry={() => loadCandles(selectedSymbol, interval)}

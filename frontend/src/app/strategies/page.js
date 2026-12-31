@@ -16,6 +16,40 @@ const SYMBOLS = ['BTCUSDT', 'ETHUSDT', 'SOLUSDT', 'RELIANCE', 'TCS', 'INFY'];
 const INDICATORS = ['SMA', 'EMA', 'RSI', 'BOLLINGER'];
 const INTERVALS = ['1m', '5m', '15m', '1h', '1d'];
 
+const STRATEGY_PRESETS = [
+  {
+    label: 'BTC Golden Cross',
+    name: 'BTC Golden Cross',
+    symbol: 'BTCUSDT',
+    indicatorType: 'SMA',
+    interval: '1d',
+    orderQuantity: '0.05',
+    shortWindow: 5,
+    longWindow: 20,
+  },
+  {
+    label: 'RSI Dip Buyer',
+    name: 'ETH RSI Rebound',
+    symbol: 'ETHUSDT',
+    indicatorType: 'RSI',
+    interval: '1h',
+    orderQuantity: '0.5',
+    rsiPeriod: 14,
+    oversold: 30,
+    overbought: 70,
+  },
+  {
+    label: 'NSE Bollinger',
+    name: 'RELIANCE Mean Rev',
+    symbol: 'RELIANCE',
+    indicatorType: 'BOLLINGER',
+    interval: '15m',
+    orderQuantity: '5',
+    bbPeriod: 20,
+    stdDev: 2,
+  },
+];
+
 export default function StrategiesPage() {
   const router = useRouter();
   const { isAuthenticated, loading: authLoading } = useAuth();
@@ -41,6 +75,29 @@ export default function StrategiesPage() {
   const [bbPeriod, setBbPeriod] = useState(20);
   const [stdDev, setStdDev] = useState(2);
   const [creating, setCreating] = useState(false);
+
+  const applyPreset = (preset) => {
+    setName(preset.name);
+    setSymbol(preset.symbol);
+    setIndicatorType(preset.indicatorType);
+    setInterval(preset.interval);
+    setOrderQuantity(preset.orderQuantity);
+    if (preset.shortWindow) setShortWindow(preset.shortWindow);
+    if (preset.longWindow) setLongWindow(preset.longWindow);
+    if (preset.rsiPeriod) setRsiPeriod(preset.rsiPeriod);
+    if (preset.oversold) setOversold(preset.oversold);
+    if (preset.overbought) setOverbought(preset.overbought);
+    if (preset.bbPeriod) setBbPeriod(preset.bbPeriod);
+    if (preset.stdDev) setStdDev(preset.stdDev);
+    setFeedback(null);
+  };
+
+  const rulePreview =
+    indicatorType === 'SMA' || indicatorType === 'EMA'
+      ? `BUY ${orderQuantity || '0'} ${symbol} when ${indicatorType}(${shortWindow}) crosses above ${indicatorType}(${longWindow}) on ${interval} candles; SELL on cross below.`
+      : indicatorType === 'RSI'
+        ? `BUY ${orderQuantity || '0'} ${symbol} when RSI(${rsiPeriod}) drops below ${oversold} on ${interval} candles; SELL when RSI rises above ${overbought}.`
+        : `BUY ${orderQuantity || '0'} ${symbol} near lower Bollinger(${bbPeriod}, ${stdDev}σ) band on ${interval} candles; SELL near upper band.`;
 
   const loadStrategies = useCallback(async () => {
     if (!isAuthenticated) return;
@@ -226,6 +283,24 @@ export default function StrategiesPage() {
           </div>
 
           <div>
+            <span className="mb-1.5 block font-mono text-[10px] uppercase tracking-wider text-slate-400">
+              1-Click Presets
+            </span>
+            <div className="flex flex-wrap gap-1.5">
+              {STRATEGY_PRESETS.map((preset) => (
+                <button
+                  key={preset.label}
+                  type="button"
+                  onClick={() => applyPreset(preset)}
+                  className="rounded-lg border border-[#2a2c30] bg-[#0b0c0e] px-2.5 py-1 text-[11px] font-medium text-slate-300 transition hover:border-[#5ef316]/50 hover:text-[#5ef316]"
+                >
+                  {preset.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
             <label htmlFor={`${formId}-name`} className="mb-1 block text-[11px] text-slate-400">Strategy Name</label>
             <input
               id={`${formId}-name`}
@@ -391,6 +466,14 @@ export default function StrategiesPage() {
                 className="tabular-nums w-full rounded-xl border border-[#2a2c30] bg-[#181a1d] px-3 py-2 text-xs text-white outline-none focus:border-emerald-500"
               />
             </div>
+          </div>
+
+          {/* Natural-Language Rule Preview */}
+          <div className="rounded-xl border border-[#242629] bg-[#0b0c0e] p-3 text-[11px] leading-relaxed text-slate-300">
+            <span className="mr-1.5 font-mono text-[10px] font-bold uppercase text-[#5ef316]">
+              Rule:
+            </span>
+            {rulePreview}
           </div>
 
           <button
@@ -560,12 +643,28 @@ export default function StrategiesPage() {
                     </thead>
                     <tbody className="divide-y divide-[#202226]">
                       {selectedReport.summary.trades.slice(-10).map((t, i) => (
-                        <tr key={`${t.timestamp}-${i}`}>
+                        <tr key={`${t.timestamp}-${i}`} className="hover:bg-[#181a1d]/70">
                           <td className="py-1.5 text-slate-400">{formatDateTime(t.timestamp)}</td>
-                          <td className="py-1.5 font-bold text-white">{t.side}</td>
+                          <td className="py-1.5">
+                            <span
+                              className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${
+                                t.side === 'BUY'
+                                  ? 'bg-emerald-500/15 text-emerald-300'
+                                  : 'bg-rose-500/15 text-rose-300'
+                              }`}
+                            >
+                              {t.side}
+                            </span>
+                          </td>
                           <td className="tabular-nums py-1.5 text-right text-slate-200">{t.price}</td>
                           <td className="tabular-nums py-1.5 text-right text-slate-300">{t.quantity}</td>
-                          <td className="tabular-nums py-1.5 text-right text-emerald-300">
+                          <td
+                            className={`tabular-nums py-1.5 text-right font-semibold ${
+                              t.pnl && Number(t.pnl) < 0
+                                ? 'text-rose-400'
+                                : 'text-emerald-300'
+                            }`}
+                          >
                             {t.pnl ?? '—'}
                           </td>
                         </tr>

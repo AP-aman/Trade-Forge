@@ -27,10 +27,14 @@ const normalizePoints = (points = []) => {
   return deduped;
 };
 
-export default function EquityCurveChart({ equityCurve = [] }) {
+export default function EquityCurveChart({
+  equityCurve = [],
+  baselineEquity = 100000,
+}) {
   const containerRef = useRef(null);
   const chartRef = useRef(null);
   const seriesRef = useRef(null);
+  const baselineRef = useRef(null);
 
   const normalized = useMemo(() => normalizePoints(equityCurve), [equityCurve]);
 
@@ -62,6 +66,18 @@ export default function EquityCurveChart({ equityCurve = [] }) {
 
     chartRef.current = chart;
     seriesRef.current = areaSeries;
+
+    const baselineNum = Number(baselineEquity);
+    if (Number.isFinite(baselineNum) && baselineNum > 0) {
+      baselineRef.current = areaSeries.createPriceLine({
+        price: baselineNum,
+        color: '#475569',
+        lineWidth: 1,
+        lineStyle: 2,
+        axisLabelVisible: true,
+        title: 'Base ₹1L',
+      });
+    }
 
     const resizeChart = () => {
       if (containerRef.current && chartRef.current) {

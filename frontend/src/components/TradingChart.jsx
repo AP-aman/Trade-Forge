@@ -33,6 +33,7 @@ const normalizeCandles = (candles = []) => {
 export default function TradingChart({
   candles = [],
   livePrice = null,
+  openOrders = [],
   loading = false,
   error = null,
   onRetry,
@@ -41,6 +42,7 @@ export default function TradingChart({
   const chartRef = useRef(null);
   const seriesRef = useRef(null);
   const lastCandleRef = useRef(null);
+  const priceLinesRef = useRef([]);
 
   const normalized = useMemo(() => normalizeCandles(candles), [candles]);
 
@@ -131,6 +133,43 @@ export default function TradingChart({
     lastCandleRef.current = updatedBar;
     seriesRef.current.update(updatedBar);
   }, [livePrice]);
+
+  // Pin active open limit/SL/TP orders directly onto the live candlestick chart
+  useEffect(() => {
+    const series = seriesRef.current;
+    if (!series) return;
+
+    for (const line of priceLinesRef.current) {
+      try {
+        series.removePriceLine(line);
+      } catch {
+        // Ignore stale price line cleanup
+      }
+    }
+    priceLinesRef.current = [];
+
+    for (const order of openOrders) {
+      const price = Number(order.targetPrice);
+      if (!Number.isFinite(price) || price <= 0) continue;
+
+      const color =
+        order.orderType === 'STOP_LOSS'
+          ? '#f43f5e'
+          : order.side === 'BUY'
+            ? '#5ef316'
+            : '#38bdf8';
+
+      const line = series.createPriceLine({
+        price,
+        color,
+        lineWidth: 1,
+        lineStyle: 2,
+        axisLabelVisible: true,
+        title: `${order.side} ${order.orderType.replace('_', ' ')} (${order.quantity})`,
+      });
+      priceLinesRef.current.push(line);
+    }
+  }, [openOrders]);
 
   return (
     <div className="relative h-[410px] w-full overflow-hidden rounded-xl border border-[#26282b] bg-[#0b0c0d]">

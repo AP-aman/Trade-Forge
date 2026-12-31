@@ -256,6 +256,9 @@ export default function Navbar() {
     { href: '/', label: 'Terminal', icon: AnimatedChartIcon },
     { href: '/portfolio', label: 'Portfolio', icon: Briefcase },
     { href: '/strategies', label: 'Algo Studio', icon: AnimatedBotsIcon },
+    { href: '/skill-hub', label: 'Skill Hub', icon: BookOpen },
+    { href: '/order-types', label: 'Order Types', icon: Layers },
+    { href: '/faq', label: 'FAQ', icon: HelpCircle },
   ];
   if (isAdmin) {
     workspaceMobileLinks.push({
@@ -270,7 +273,7 @@ export default function Navbar() {
       ref={headerRef}
       onMouseEnter={cancelCloseTimer}
       onMouseLeave={() => {
-        if (activeMenu && activeMenu !== 'search') {
+        if (activeMenu) {
           scheduleClose();
         }
       }}
@@ -422,17 +425,30 @@ export default function Navbar() {
             </div>
           )}
 
-          {/* Mobile Drawer Trigger */}
+          {/* Mobile Quick Search + Drawer Trigger */}
           {!loading && (
-            <button
-              type="button"
-              onClick={() => setMobileOpen((prev) => !prev)}
-              aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-              aria-expanded={mobileOpen}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#2a2c30] bg-[#161719] text-slate-300 transition hover:border-[#5ef316]/50 hover:text-white lg:hidden"
-            >
-              {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-            </button>
+            <div className="flex items-center gap-1.5 lg:hidden">
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileOpen(false);
+                  setCommandOpen(true);
+                }}
+                aria-label="Open quick search"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#2a2c30] bg-[#161719] text-slate-300 transition hover:border-[#5ef316]/50 hover:text-[#5ef316]"
+              >
+                <Search className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setMobileOpen((prev) => !prev)}
+                aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+                aria-expanded={mobileOpen}
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#2a2c30] bg-[#161719] text-slate-300 transition hover:border-[#5ef316]/50 hover:text-white"
+              >
+                {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+              </button>
+            </div>
           )}
         </div>
       </div>
@@ -444,9 +460,7 @@ export default function Navbar() {
           <div
             aria-hidden="true"
             onClick={() => setActiveMenu(null)}
-            onMouseEnter={() => {
-              if (activeMenu !== 'search') scheduleClose();
-            }}
+            onMouseEnter={scheduleClose}
             className="absolute inset-x-0 top-0 z-10 h-screen bg-black/60 backdrop-blur-[2px]"
           />
 
@@ -465,8 +479,10 @@ export default function Navbar() {
                     className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-[#5ef316]/15 blur-2xl"
                   />
                   <div className="relative flex justify-end">
-                    <span className="rounded-xl border border-[#2a2c30] bg-[#161719] px-3 py-1 font-mono text-sm font-bold text-[#5ef316]">
-                      +₹14,280
+                    <span className="rounded-xl border border-[#2a2c30] bg-[#161719] px-3 py-1 font-mono text-xs font-bold text-[#5ef316]">
+                      {isAuthenticated
+                        ? formatMoney(wallet?.balance || '0', wallet?.currency || 'INR')
+                        : '₹1,00,000 Virtual'}
                     </span>
                   </div>
                   <div className="relative mt-8">

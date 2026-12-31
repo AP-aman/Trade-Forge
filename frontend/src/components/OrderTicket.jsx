@@ -3,10 +3,11 @@
 import { useEffect, useId, useState } from 'react';
 import Link from 'next/link';
 import Decimal from 'decimal.js';
-import { Lock, ShieldCheck } from 'lucide-react';
+import { Lock, ShieldCheck, Zap } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { createIdempotencyKey, tradeApi } from '@/lib/api';
 import { formatMoney, formatPrice } from '@/lib/format';
+import ConfirmModal from '@/components/ConfirmModal';
 
 const ORDER_TYPES = ['MARKET', 'LIMIT', 'STOP_LOSS', 'TAKE_PROFIT'];
 
@@ -21,6 +22,8 @@ export default function OrderTicket({
   const [orderType, setOrderType] = useState('MARKET');
   const [quantity, setQuantity] = useState('0.1');
   const [targetPrice, setTargetPrice] = useState('');
+  const [requireConfirm, setRequireConfirm] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState(null);
 
@@ -43,6 +46,24 @@ export default function OrderTicket({
       setTargetPrice((prev) => prev || liveTick.price);
     }
   }, [orderType, liveTick?.price]);
+
+  // Non-intrusive BUY/SELL shortcut keys (Alt+B / Alt+S) when focus is not inside inputs
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (!e.altKey) return;
+      const tag = document.activeElement?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (e.key.toLowerCase() === 'b') {
+        e.preventDefault();
+        setSide('BUY');
+      } else if (e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        setSide('SELL');
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   const effectivePriceStr =
     orderType === 'MARKET' ? livePriceStr : targetPrice || livePriceStr;
@@ -115,21 +136,16 @@ export default function OrderTicket({
     }
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (!isAuthenticated || submitting) return;
-    setFeedback(null);
-
-    let parsedQty;
+  const validateInputs = () => {
     try {
-      parsedQty = new Decimal(quantity.trim());
+      const parsedQty = new Decimal(quantity.trim());
       if (!parsedQty.isFinite() || parsedQty.lte(0)) {
         setFeedback({ type: 'error', message: 'Quantity must be greater than 0.' });
-        return;
+        return false;
       }
     } catch {
       setFeedback({ type: 'error', message: 'Please enter a valid numeric quantity.' });
-      return;
+      return false;
     }
 
     if (orderType !== 'MARKET') {
@@ -140,19 +156,21 @@ export default function OrderTicket({
             type: 'error',
             message: 'Trigger / Target Price must be greater than 0.',
           });
-          return;
+          return false;
         }
       } catch {
         setFeedback({
           type: 'error',
           message: 'Please enter a valid numeric Trigger / Target Price.',
         });
-        return;
+        return false;
       }
     }
+    return true;
+  };
 
+  const executeOrder = async () => {
     setSubmitting(true);
-
     try {
       const payload = {
         symbol,
@@ -187,22 +205,61 @@ export default function OrderTicket({
       });
     } finally {
       setSubmitting(false);
+      setConfirmOpen(false);
     }
   };
 
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!isAuthenticated || submitting) return;
+    setFeedback(null);
+    if (!validateInputs()) return;
+
+    if (requireConfirm) {
+      setConfirmOpen(true);
+      return;
+    }
+    await executeOrder();
+  };
+
   return (
-    <section className="tf-card flex flex-col p-4">
-      <div className="mb-3 flex items-center justify-between">
+    <section
+      className={`tf-card flex flex-col p-4 transition-colors ${
+        side === 'BUY'
+          ? 'border-[#5ef316]/30'
+          : 'border-rose-500/35'
+      }`}
+    >
+      <div className="mb-3 flex items-center justify-between gap-2">
         <div>
           <h2 className="text-sm font-semibold text-white">Order Ticket</h2>
           <p className="text-[11px] text-slate-400">
             {symbol} · {liveTick ? `${formatPrice(liveTick.price)} ${liveTick.quoteCurrency}` : 'Loading...'}
           </p>
         </div>
-        <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium text-emerald-300 ring-1 ring-emerald-500/25">
-          <ShieldCheck className="h-3 w-3" />
-          Protected Order
-        </span>
+        <button
+          type="button"
+          onClick={() => setRequireConfirm((prev) => !prev)}
+          aria-pressed={requireConfirm}
+          title="Toggle pre-trade confirmation modal"
+          className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[10px] font-semibold ring-1 transition ${
+            requireConfirm
+              ? 'bg-emerald-500/15 text-emerald-300 ring-emerald-500/35'
+              : 'bg-[#181a1d] text-slate-300 ring-[#2a2c30] hover:text-white'
+          }`}
+        >
+          {requireConfirm ? (
+            <>
+              <ShieldCheck className="h-3 w-3" />
+              Confirm ON
+            </>
+          ) : (
+            <>
+              <Zap className="h-3 w-3 text-[#5ef316]" />
+              1-Click Mode
+            </>
+          )}
+        </button>
       </div>
 
       {/* Side Selector */}
@@ -317,14 +374,18 @@ export default function OrderTicket({
           </div>
         </div>
 
-        <div className="rounded-xl border border-[#242629] bg-[#0b0c0e] px-3 py-2.5 text-xs">
+        <div className="space-y-1 rounded-xl border border-[#242629] bg-[#0b0c0e] px-3 py-2.5 text-xs">
           <div className="flex items-center justify-between">
             <span className="text-slate-400">Execution Mode</span>
             <span className="font-medium text-slate-200">
               {orderType === 'MARKET' ? 'Instant Market' : `Auto ${orderType}`}
             </span>
           </div>
-          <div className="mt-1 flex items-center justify-between">
+          <div className="flex items-center justify-between">
+            <span className="text-slate-400">Brokerage / Slippage</span>
+            <span className="font-mono text-[11px] text-[#5ef316]">0.00% (Paper)</span>
+          </div>
+          <div className="flex items-center justify-between border-t border-[#1e2024] pt-1">
             <span className="text-slate-400">Paper Wallet Cost</span>
             <span className="tabular-nums font-semibold text-white">
               {formatMoney(estimatedTotal, wallet?.currency || 'INR')}
@@ -368,6 +429,17 @@ export default function OrderTicket({
           </Link>
         )}
       </form>
+
+      <ConfirmModal
+        open={confirmOpen}
+        title={`Confirm ${side} ${symbol}`}
+        description={`Submit ${orderType.replace('_', ' ')} ${side} for ${quantity.trim()} ${symbol} @ ${formatPrice(effectivePriceStr)} (${formatMoney(estimatedTotal, wallet?.currency || 'INR')})?`}
+        confirmLabel={`Execute ${side}`}
+        variant={side === 'BUY' ? 'warning' : 'danger'}
+        busy={submitting}
+        onCancel={() => setConfirmOpen(false)}
+        onConfirm={executeOrder}
+      />
     </section>
   );
 }

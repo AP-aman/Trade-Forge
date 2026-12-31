@@ -1,11 +1,13 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { AlertTriangle, Award, RefreshCw } from 'lucide-react';
+import Decimal from 'decimal.js';
+import { AlertTriangle, Award, Calendar, RefreshCw } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
-import { portfolioApi } from '@/lib/api';
+import { createIdempotencyKey, portfolioApi, tradeApi } from '@/lib/api';
 import { AnimatedChartIcon, AnimatedWalletIcon } from '@/components/AnimatedIcons';
+import ConfirmModal from '@/components/ConfirmModal';
 import PageSkeleton from '@/components/PageSkeleton';
 import {
   formatDateTime,
@@ -20,7 +22,7 @@ const SYMBOLS = ['', 'BTCUSDT', 'ETHUSDT', 'SOLUSDT', 'RELIANCE', 'TCS', 'INFY']
 
 export default function PortfolioPage() {
   const router = useRouter();
-  const { isAuthenticated, loading: authLoading } = useAuth();
+  const { isAuthenticated, loading: authLoading, updateWallet } = useAuth();
   const [portfolio, setPortfolio] = useState(null);
   const [transactions, setTransactions] = useState([]);
   const [pagination, setPagination] = useState({ page: 1, totalPages: 1, total: 0 });
@@ -30,6 +32,9 @@ export default function PortfolioPage() {
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [pendingExit, setPendingExit] = useState(null);
+  const [exiting, setExiting] = useState(false);
+  const [actionBanner, setActionBanner] = useState(null);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -73,6 +78,23 @@ export default function PortfolioPage() {
     }
   }, [authLoading, isAuthenticated, loadData, router]);
 
+  const dailyActivity = useMemo(() => {
+    const byDay = new Map();
+    for (const tx of transactions) {
+      if (!tx.createdAt) continue;
+      const dayKey = new Date(tx.createdAt).toLocaleDateString('en-IN', {
+        day: '2-digit',
+        month: 'short',
+      });
+      const entry = byDay.get(dayKey) || { day: dayKey, buys: 0, sells: 0, total: 0 };
+      if (tx.side === 'BUY') entry.buys += 1;
+      else entry.sells += 1;
+      entry.total += 1;
+      byDay.set(dayKey, entry);
+    }
+    return Array.from(byDay.values()).slice(0, 7);
+  }, [transactions]);
+
   if (authLoading) {
     return <PageSkeleton variant="portfolio" />;
   }
@@ -80,6 +102,48 @@ export default function PortfolioPage() {
   if (!isAuthenticated) {
     return null;
   }
+
+  const handleConfirmQuickExit = async () => {
+    if (!pendingExit) return;
+    setExiting(true);
+    setActionBanner(null);
+    try {
+      const qtyDec = new Decimal(String(pendingExit.quantity))
+        .mul(pendingExit.fraction)
+        .toDecimalPlaces(6, Decimal.ROUND_DOWN);
+      if (qtyDec.lte(0)) {
+        setActionBanner({ type: 'error', message: 'Calculated exit quantity is 0.' });
+        setPendingExit(null);
+        return;
+      }
+
+      const data = await tradeApi.placeTrade(
+        {
+          symbol: pendingExit.symbol,
+          side: 'SELL',
+          orderType: 'MARKET',
+          quantity: qtyDec.toFixed(),
+        },
+        createIdempotencyKey()
+      );
+
+      if (data?.wallet) updateWallet(data.wallet);
+      setActionBanner({
+        type: 'success',
+        message: `Sold ${qtyDec.toFixed()} ${pendingExit.symbol} @ ${formatPrice(data.order?.filledPrice || pendingExit.livePrice)}.`,
+      });
+      setPendingExit(null);
+      await loadData();
+    } catch (err) {
+      setActionBanner({
+        type: 'error',
+        message: err.message || 'Quick position exit failed.',
+      });
+      setPendingExit(null);
+    } finally {
+      setExiting(false);
+    }
+  };
 
   const pnlColor = (val) =>
     isPositive(val)
@@ -123,6 +187,20 @@ export default function PortfolioPage() {
           >
             Retry
           </button>
+        </div>
+      )}
+
+      {actionBanner && (
+        <div
+          role="status"
+          aria-live="polite"
+          className={`rounded-xl border px-4 py-2.5 text-xs ${
+            actionBanner.type === 'success'
+              ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
+              : 'border-rose-500/40 bg-rose-500/10 text-rose-300'
+          }`}
+        >
+          {actionBanner.message}
         </div>
       )}
 
@@ -199,12 +277,13 @@ export default function PortfolioPage() {
                     <th className="pb-2 text-right">Current Value</th>
                     <th className="pb-2 text-right">Unrealized P&amp;L</th>
                     <th className="pb-2 text-right">Allocation</th>
+                    <th className="pb-2 text-right">Quick Exit</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#202226]">
                   {portfolio.holdings.length === 0 ? (
                     <tr>
-                      <td colSpan={7} className="py-6 text-center text-slate-400">
+                      <td colSpan={8} className="py-6 text-center text-slate-400">
                         No open positions yet. Visit Terminal to place your first trade.
                       </td>
                     </tr>
@@ -235,6 +314,40 @@ export default function PortfolioPage() {
                         <td className="tabular-nums py-2.5 text-right text-slate-300">
                           {h.allocationPercent}%
                         </td>
+                        <td className="py-2.5 text-right">
+                          <div className="inline-flex items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setPendingExit({
+                                  symbol: h.symbol,
+                                  quantity: h.quantity,
+                                  livePrice: h.livePrice,
+                                  fraction: 0.5,
+                                  label: 'Trim 50%',
+                                })
+                              }
+                              className="rounded border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-[10px] font-semibold text-amber-300 hover:bg-amber-500/20"
+                            >
+                              50%
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setPendingExit({
+                                  symbol: h.symbol,
+                                  quantity: h.quantity,
+                                  livePrice: h.livePrice,
+                                  fraction: 1,
+                                  label: 'Close 100%',
+                                })
+                              }
+                              className="rounded border border-rose-500/40 bg-rose-500/10 px-2 py-0.5 text-[10px] font-semibold text-rose-300 hover:bg-rose-500/20"
+                            >
+                              Close
+                            </button>
+                          </div>
+                        </td>
                       </tr>
                     ))
                   )}
@@ -242,6 +355,48 @@ export default function PortfolioPage() {
               </table>
             </div>
           </section>
+
+          {/* Trading Activity Journal Heatmap Strip */}
+          {dailyActivity.length > 0 && (
+            <section className="tf-card p-4">
+              <div className="mb-3 flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Calendar className="h-4 w-4 text-[#5ef316]" />
+                  <h2 className="text-sm font-semibold text-white">
+                    Recent Execution Activity
+                  </h2>
+                </div>
+                <span className="font-mono text-[11px] text-slate-400">
+                  Buy / Sell cadence (recent days)
+                </span>
+              </div>
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-7">
+                {dailyActivity.map((day) => (
+                  <div
+                    key={day.day}
+                    className="rounded-xl border border-[#242629] bg-[#0b0c0e] p-3"
+                  >
+                    <div className="font-mono text-[11px] font-semibold text-white">
+                      {day.day}
+                    </div>
+                    <div className="mt-1.5 flex items-center gap-2 text-[11px]">
+                      <span className="text-[#5ef316]">{day.buys}B</span>
+                      <span className="text-slate-600">/</span>
+                      <span className="text-rose-400">{day.sells}S</span>
+                    </div>
+                    <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#1a1c1f]">
+                      <div
+                        className="h-full bg-[#5ef316]"
+                        style={{
+                          width: `${Math.round((day.buys / day.total) * 100)}%`,
+                        }}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
 
           {/* Immutable Transaction Ledger */}
           <section className="tf-card p-4">
@@ -415,6 +570,21 @@ export default function PortfolioPage() {
           </table>
         </div>
       </section>
+
+      <ConfirmModal
+        open={Boolean(pendingExit)}
+        title={pendingExit ? `${pendingExit.label} ${pendingExit.symbol}?` : ''}
+        description={
+          pendingExit
+            ? `Sell ${Math.round(pendingExit.fraction * 100)}% of your ${pendingExit.quantity} ${pendingExit.symbol} holding at current market spot (~${formatPrice(pendingExit.livePrice)})?`
+            : ''
+        }
+        confirmLabel={pendingExit?.label || 'Confirm Exit'}
+        variant="danger"
+        busy={exiting}
+        onCancel={() => setPendingExit(null)}
+        onConfirm={handleConfirmQuickExit}
+      />
     </div>
   );
 }
