@@ -11,6 +11,8 @@ import {
   Star,
 } from 'lucide-react';
 import AuroraSearchInput from '@/components/AuroraSearchInput';
+import ConfirmModal from '@/components/ConfirmModal';
+import PageSkeleton from '@/components/PageSkeleton';
 import { useAuth } from '@/context/AuthContext';
 import { adminApi } from '@/lib/api';
 import { formatMoney } from '@/lib/format';
@@ -51,6 +53,7 @@ export default function AdminPage() {
   const [search, setSearch] = useState('');
   const [roleFilter, setRoleFilter] = useState('');
   const [resettingId, setResettingId] = useState(null);
+  const [pendingResetUser, setPendingResetUser] = useState(null);
   const [userFeedbackList, setUserFeedbackList] = useState([]);
   const [feedbackSummary, setFeedbackSummary] = useState(null);
   const [feedbackStatusFilter, setFeedbackStatusFilter] = useState('');
@@ -102,11 +105,17 @@ export default function AdminPage() {
     }
   }, [authLoading, isAuthenticated, isAdmin, loadAdminData, router]);
 
-  if (authLoading || !isAuthenticated) {
+  if (authLoading) {
+    return <PageSkeleton variant="admin" />;
+  }
+
+  if (!isAuthenticated) {
     return null;
   }
 
-  const handleResetWallet = async (targetUser) => {
+  const handleResetWallet = async () => {
+    if (!pendingResetUser) return;
+    const targetUser = pendingResetUser;
     setResettingId(targetUser._id);
     setFeedback(null);
     try {
@@ -115,6 +124,7 @@ export default function AdminPage() {
         type: 'success',
         message: `Fairly reset ${targetUser.email} to ₹1,00,000 (${res.resetSummary.cancelledOpenOrders} open orders cancelled).`,
       });
+      setPendingResetUser(null);
       await loadAdminData();
     } catch (err) {
       setFeedback({ type: 'error', message: err.message });
@@ -268,7 +278,14 @@ export default function AdminPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-[#202226]">
-              {users.map((u) => (
+              {users.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="py-6 text-center text-slate-400">
+                    No accounts match your search or role filter.
+                  </td>
+                </tr>
+              ) : (
+                users.map((u) => (
                 <tr key={u._id} className="hover:bg-[#181a1d]/70">
                   <td className="py-2.5 font-semibold text-white">{u.name}</td>
                   <td className="py-2.5 text-slate-300">{u.email}</td>
@@ -296,7 +313,7 @@ export default function AdminPage() {
                       <button
                         type="button"
                         disabled={resettingId === u._id}
-                        onClick={() => handleResetWallet(u)}
+                        onClick={() => setPendingResetUser(u)}
                         className="inline-flex items-center gap-1 rounded-md border border-amber-500/40 bg-amber-500/10 px-2.5 py-1 text-[11px] font-semibold text-amber-300 hover:bg-amber-500/20 disabled:opacity-50"
                       >
                         <RotateCcw className="h-3 w-3" />
@@ -305,7 +322,8 @@ export default function AdminPage() {
                     )}
                   </td>
                 </tr>
-              ))}
+              ))
+              )}
             </tbody>
           </table>
         </div>
@@ -443,6 +461,21 @@ export default function AdminPage() {
           </div>
         )}
       </section>
+
+      <ConfirmModal
+        open={Boolean(pendingResetUser)}
+        title="Reset Trader Paper Wallet?"
+        description={
+          pendingResetUser
+            ? `This will cancel all open orders and restore ${pendingResetUser.email}'s paper cash to ₹1,00,000 inside an ACID transaction.`
+            : ''
+        }
+        confirmLabel="Reset to ₹1,00,000"
+        variant="warning"
+        busy={Boolean(pendingResetUser && resettingId === pendingResetUser._id)}
+        onCancel={() => setPendingResetUser(null)}
+        onConfirm={handleResetWallet}
+      />
     </div>
   );
 }

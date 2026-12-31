@@ -2,10 +2,11 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Award, RefreshCw } from 'lucide-react';
+import { AlertTriangle, Award, RefreshCw } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { portfolioApi } from '@/lib/api';
 import { AnimatedChartIcon, AnimatedWalletIcon } from '@/components/AnimatedIcons';
+import PageSkeleton from '@/components/PageSkeleton';
 import {
   formatDateTime,
   formatMoney,
@@ -28,9 +29,11 @@ export default function PortfolioPage() {
   const [sideFilter, setSideFilter] = useState('');
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
 
   const loadData = useCallback(async () => {
     setLoading(true);
+    setError(null);
     try {
       const lbPromise = portfolioApi.getLeaderboard(15);
 
@@ -53,6 +56,8 @@ export default function PortfolioPage() {
         const lbData = await lbPromise;
         setLeaderboard(lbData.leaderboard || []);
       }
+    } catch (err) {
+      setError(err.message || 'Could not load portfolio data. Please retry.');
     } finally {
       setLoading(false);
     }
@@ -68,7 +73,11 @@ export default function PortfolioPage() {
     }
   }, [authLoading, isAuthenticated, loadData, router]);
 
-  if (authLoading || !isAuthenticated) {
+  if (authLoading) {
+    return <PageSkeleton variant="portfolio" />;
+  }
+
+  if (!isAuthenticated) {
     return null;
   }
 
@@ -98,7 +107,28 @@ export default function PortfolioPage() {
         </button>
       </div>
 
-      {portfolio ? (
+      {error && (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-xs text-rose-300"
+        >
+          <div className="flex items-center gap-2">
+            <AlertTriangle className="h-4 w-4 shrink-0" />
+            <span>{error}</span>
+          </div>
+          <button
+            type="button"
+            onClick={loadData}
+            className="rounded-lg border border-rose-400/40 bg-[#08090a] px-3 py-1 font-semibold text-white transition hover:border-rose-300"
+          >
+            Retry
+          </button>
+        </div>
+      )}
+
+      {!portfolio && loading ? (
+        <PageSkeleton variant="portfolio" />
+      ) : portfolio ? (
         <>
           {/* 4 KPI Cards */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -195,12 +225,12 @@ export default function PortfolioPage() {
                           {formatPrice(h.livePrice)}
                         </td>
                         <td className="tabular-nums py-2.5 text-right font-semibold text-white">
-                          {h.currentValue}
+                          {formatMoney(h.currentValue, portfolio.currency)}
                         </td>
                         <td
                           className={`tabular-nums py-2.5 text-right font-semibold ${pnlColor(h.unrealizedPnL)}`}
                         >
-                          {h.unrealizedPnL} ({formatPercent(h.unrealizedPnLPercent)})
+                          {formatMoney(h.unrealizedPnL, portfolio.currency)} ({formatPercent(h.unrealizedPnLPercent)})
                         </td>
                         <td className="tabular-nums py-2.5 text-right text-slate-300">
                           {h.allocationPercent}%
@@ -226,6 +256,7 @@ export default function PortfolioPage() {
               </div>
               <div className="flex items-center gap-2">
                 <select
+                  aria-label="Filter transactions by symbol"
                   value={symbolFilter}
                   onChange={(e) => {
                     setPage(1);
@@ -240,6 +271,7 @@ export default function PortfolioPage() {
                   ))}
                 </select>
                 <select
+                  aria-label="Filter transactions by order side"
                   value={sideFilter}
                   onChange={(e) => {
                     setPage(1);

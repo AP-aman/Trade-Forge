@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import Link from 'next/link';
 import Decimal from 'decimal.js';
 import { Lock, ShieldCheck } from 'lucide-react';
@@ -24,13 +24,25 @@ export default function OrderTicket({
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState(null);
 
+  const uid = useId();
+  const targetInputId = `${uid}-target-price`;
+  const qtyInputId = `${uid}-order-qty`;
+
   const livePriceStr = liveTick?.price || '0';
 
+  // Reset targetPrice cleanly whenever symbol changes so stale prices never carry over
+  useEffect(() => {
+    setTargetPrice(liveTick?.price || '');
+    setFeedback(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [symbol]);
+
+  // Seed empty targetPrice when live price hydrates or user toggles non-MARKET
   useEffect(() => {
     if (orderType !== 'MARKET' && liveTick?.price) {
       setTargetPrice((prev) => prev || liveTick.price);
     }
-  }, [orderType, symbol, liveTick?.price]);
+  }, [orderType, liveTick?.price]);
 
   const effectivePriceStr =
     orderType === 'MARKET' ? livePriceStr : targetPrice || livePriceStr;
@@ -55,31 +67,91 @@ export default function OrderTicket({
       if (side === 'BUY') {
         const cash = new Decimal(String(wallet?.balance || '0'));
         const refPrice = new Decimal(effectivePriceStr || '0');
-        if (cash.lte(0) || refPrice.lte(0)) return;
+        if (cash.lte(0)) {
+          setFeedback({
+            type: 'error',
+            message: 'No available paper balance left for a BUY order.',
+          });
+          return;
+        }
+        if (refPrice.lte(0)) {
+          setFeedback({
+            type: 'error',
+            message: 'Waiting for spot price before calculating order size.',
+          });
+          return;
+        }
         const maxQty = cash
           .mul(factor)
           .div(refPrice)
           .toDecimalPlaces(4, Decimal.ROUND_DOWN);
-        if (maxQty.gt(0)) setQuantity(maxQty.toFixed());
+        if (maxQty.lte(0)) {
+          setFeedback({
+            type: 'error',
+            message: `Available cash is too low for ${pct}% of ${symbol} at current price.`,
+          });
+          return;
+        }
+        setQuantity(maxQty.toFixed());
       } else {
         const held = new Decimal(String(heldQuantity || '0'));
-        if (held.lte(0)) return;
+        if (held.lte(0)) {
+          setFeedback({
+            type: 'error',
+            message: `You don't hold any ${symbol} yet — buy or place a paper order first.`,
+          });
+          return;
+        }
         const sellQty = held
           .mul(factor)
           .toDecimalPlaces(6, Decimal.ROUND_DOWN);
         if (sellQty.gt(0)) setQuantity(sellQty.toFixed());
       }
     } catch {
-      // Ignore invalid numeric draft
+      setFeedback({
+        type: 'error',
+        message: 'Enter a valid numeric target price before sizing.',
+      });
     }
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!isAuthenticated || submitting) return;
+    setFeedback(null);
+
+    let parsedQty;
+    try {
+      parsedQty = new Decimal(quantity.trim());
+      if (!parsedQty.isFinite() || parsedQty.lte(0)) {
+        setFeedback({ type: 'error', message: 'Quantity must be greater than 0.' });
+        return;
+      }
+    } catch {
+      setFeedback({ type: 'error', message: 'Please enter a valid numeric quantity.' });
+      return;
+    }
+
+    if (orderType !== 'MARKET') {
+      try {
+        const parsedTarget = new Decimal(targetPrice.trim());
+        if (!parsedTarget.isFinite() || parsedTarget.lte(0)) {
+          setFeedback({
+            type: 'error',
+            message: 'Trigger / Target Price must be greater than 0.',
+          });
+          return;
+        }
+      } catch {
+        setFeedback({
+          type: 'error',
+          message: 'Please enter a valid numeric Trigger / Target Price.',
+        });
+        return;
+      }
+    }
 
     setSubmitting(true);
-    setFeedback(null);
 
     try {
       const payload = {
@@ -101,7 +173,7 @@ export default function OrderTicket({
         type: 'success',
         message:
           data.order?.status === 'FILLED'
-            ? `${side} ${quantity} ${symbol} filled @ ${formatPrice(data.order.filledPrice)}`
+            ? `${side} ${quantity.trim()} ${symbol} filled @ ${formatPrice(data.order.filledPrice)}`
             : `${orderType} ${side} queued (${data.order?.status}) @ ${formatPrice(data.order?.targetPrice)}`,
       });
 
@@ -186,13 +258,17 @@ export default function OrderTicket({
         ))}
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-3">
+      <form noValidate onSubmit={handleSubmit} className="space-y-3">
         {orderType !== 'MARKET' && (
           <div>
-            <label className="mb-1 block text-[11px] font-medium text-slate-400">
-              Trigger / Target Price
+            <label
+              htmlFor={targetInputId}
+              className="mb-1 block text-[11px] font-medium text-slate-400"
+            >
+              Trigger / Target Price ({liveTick?.quoteCurrency || 'Spot'})
             </label>
             <input
+              id={targetInputId}
               type="text"
               inputMode="decimal"
               value={targetPrice}
@@ -206,7 +282,9 @@ export default function OrderTicket({
 
         <div>
           <div className="mb-1 flex items-center justify-between text-[11px]">
-            <label className="font-medium text-slate-400">Quantity</label>
+            <label htmlFor={qtyInputId} className="font-medium text-slate-400">
+              Quantity
+            </label>
             <span className="tabular-nums text-slate-400">
               {side === 'BUY'
                 ? `Avail: ${formatMoney(wallet?.balance || '0', wallet?.currency || 'INR')}`
@@ -214,6 +292,7 @@ export default function OrderTicket({
             </span>
           </div>
           <input
+            id={qtyInputId}
             type="text"
             inputMode="decimal"
             value={quantity}
@@ -246,18 +325,17 @@ export default function OrderTicket({
             </span>
           </div>
           <div className="mt-1 flex items-center justify-between">
-            <span className="text-slate-400">Estimated Total</span>
+            <span className="text-slate-400">Paper Wallet Cost</span>
             <span className="tabular-nums font-semibold text-white">
-              {estimatedTotal}{' '}
-              <span className="text-[10px] font-normal text-slate-400">
-                {liveTick?.quoteCurrency || ''}
-              </span>
+              {formatMoney(estimatedTotal, wallet?.currency || 'INR')}
             </span>
           </div>
         </div>
 
         {feedback && (
           <div
+            role="status"
+            aria-live="polite"
             className={`rounded-xl border px-3 py-2 text-xs ${
               feedback.type === 'success'
                 ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'

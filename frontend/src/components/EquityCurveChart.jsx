@@ -1,24 +1,38 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { AreaSeries, ColorType, createChart } from 'lightweight-charts';
 
 const normalizePoints = (points = []) => {
-  const byTime = new Map();
+  const valid = [];
   for (const pt of points) {
     const unixSec = Math.floor(new Date(pt.timestamp).getTime() / 1000);
     const val = Number(pt.equity);
     if (Number.isFinite(unixSec) && Number.isFinite(val)) {
-      byTime.set(unixSec, { time: unixSec, value: val });
+      valid.push({ time: unixSec, value: val });
     }
   }
-  return Array.from(byTime.values()).sort((a, b) => a.time - b.time);
+  valid.sort((a, b) => a.time - b.time);
+
+  // Preserve chronological points cleanly without dropping identical-second ticks
+  const deduped = [];
+  for (const item of valid) {
+    const prev = deduped[deduped.length - 1];
+    if (prev && item.time <= prev.time) {
+      deduped.push({ time: prev.time + 1, value: item.value });
+    } else {
+      deduped.push(item);
+    }
+  }
+  return deduped;
 };
 
 export default function EquityCurveChart({ equityCurve = [] }) {
   const containerRef = useRef(null);
   const chartRef = useRef(null);
   const seriesRef = useRef(null);
+
+  const normalized = useMemo(() => normalizePoints(equityCurve), [equityCurve]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -49,7 +63,7 @@ export default function EquityCurveChart({ equityCurve = [] }) {
     chartRef.current = chart;
     seriesRef.current = areaSeries;
 
-    const handleResize = () => {
+    const resizeChart = () => {
       if (containerRef.current && chartRef.current) {
         chartRef.current.applyOptions({
           width: containerRef.current.clientWidth,
@@ -57,9 +71,16 @@ export default function EquityCurveChart({ equityCurve = [] }) {
       }
     };
 
-    window.addEventListener('resize', handleResize);
+    let observer = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      observer = new ResizeObserver(resizeChart);
+      observer.observe(container);
+    }
+    window.addEventListener('resize', resizeChart);
+
     return () => {
-      window.removeEventListener('resize', handleResize);
+      if (observer) observer.disconnect();
+      window.removeEventListener('resize', resizeChart);
       chart.remove();
       chartRef.current = null;
       seriesRef.current = null;
@@ -68,15 +89,18 @@ export default function EquityCurveChart({ equityCurve = [] }) {
 
   useEffect(() => {
     if (!seriesRef.current) return;
-    const data = normalizePoints(equityCurve);
-    seriesRef.current.setData(data);
+    seriesRef.current.setData(normalized);
     chartRef.current?.timeScale().fitContent();
-  }, [equityCurve]);
+  }, [normalized]);
 
   return (
-    <div
-      ref={containerRef}
-      className="h-[260px] w-full overflow-hidden rounded-xl border border-[#26282b] bg-[#0b0c0d]"
-    />
+    <div className="relative h-[260px] w-full overflow-hidden rounded-xl border border-[#26282b] bg-[#0b0c0d]">
+      <div ref={containerRef} className="h-full w-full" />
+      {normalized.length === 0 && (
+        <div className="absolute inset-0 flex items-center justify-center text-xs text-slate-400">
+          No equity curve points recorded for this backtest.
+        </div>
+      )}
+    </div>
   );
 }

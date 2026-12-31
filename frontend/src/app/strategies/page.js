@@ -1,13 +1,16 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useId, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Decimal from 'decimal.js';
 import { Play, Power, Trash2 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { strategyApi } from '@/lib/api';
 import { formatDateTime, formatMoney, formatPercent, isPositive } from '@/lib/format';
 import EquityCurveChart from '@/components/EquityCurveChart';
 import { AnimatedBotsIcon } from '@/components/AnimatedIcons';
+import ConfirmModal from '@/components/ConfirmModal';
+import PageSkeleton from '@/components/PageSkeleton';
 
 const SYMBOLS = ['BTCUSDT', 'ETHUSDT', 'SOLUSDT', 'RELIANCE', 'TCS', 'INFY'];
 const INDICATORS = ['SMA', 'EMA', 'RSI', 'BOLLINGER'];
@@ -17,9 +20,12 @@ export default function StrategiesPage() {
   const router = useRouter();
   const { isAuthenticated, loading: authLoading } = useAuth();
   const [strategies, setStrategies] = useState([]);
+  const [loadingStrategies, setLoadingStrategies] = useState(true);
   const [selectedReport, setSelectedReport] = useState(null);
   const [busyId, setBusyId] = useState(null);
+  const [pendingDelete, setPendingDelete] = useState(null);
   const [feedback, setFeedback] = useState(null);
+  const formId = useId();
 
   // Builder Form State
   const [name, setName] = useState('BTC Golden Cross');
@@ -38,11 +44,17 @@ export default function StrategiesPage() {
 
   const loadStrategies = useCallback(async () => {
     if (!isAuthenticated) return;
+    setLoadingStrategies(true);
     try {
       const data = await strategyApi.list();
       setStrategies(data.strategies || []);
-    } catch {
-      // Handled silently on empty state
+    } catch (err) {
+      setFeedback({
+        type: 'error',
+        message: err.message || 'Unable to load saved strategies.',
+      });
+    } finally {
+      setLoadingStrategies(false);
     }
   }, [isAuthenticated]);
 
@@ -58,8 +70,20 @@ export default function StrategiesPage() {
 
   const handleCreate = async (e) => {
     e.preventDefault();
-    setCreating(true);
     setFeedback(null);
+
+    try {
+      const parsedQty = new Decimal(orderQuantity.trim());
+      if (!parsedQty.isFinite() || parsedQty.lte(0)) {
+        setFeedback({ type: 'error', message: 'Bot Order Qty must be greater than 0.' });
+        return;
+      }
+    } catch {
+      setFeedback({ type: 'error', message: 'Please enter a valid numeric Bot Order Qty.' });
+      return;
+    }
+
+    setCreating(true);
 
     let indicatorParams = {};
     if (indicatorType === 'SMA' || indicatorType === 'EMA') {
@@ -110,7 +134,7 @@ export default function StrategiesPage() {
         limit: 100,
         initialCapital: '100000.00',
       });
-      setSelectedReport({ strategyName: strategy.name, ...report });
+      setSelectedReport({ strategyId: strategy._id, strategyName: strategy.name, ...report });
     } catch (err) {
       setFeedback({ type: 'error', message: err.message });
     } finally {
@@ -133,17 +157,37 @@ export default function StrategiesPage() {
     }
   };
 
-  const handleDelete = async (strategyId) => {
+  const handleDelete = async () => {
+    if (!pendingDelete) return;
+    const strategyId = pendingDelete._id;
     setBusyId(strategyId);
+    setFeedback(null);
     try {
       await strategyApi.remove(strategyId);
       setStrategies((prev) => prev.filter((s) => s._id !== strategyId));
+      setSelectedReport((prev) =>
+        prev?.strategyId === strategyId ? null : prev
+      );
+      setFeedback({
+        type: 'success',
+        message: `Deleted strategy "${pendingDelete.name}".`,
+      });
+      setPendingDelete(null);
+    } catch (err) {
+      setFeedback({
+        type: 'error',
+        message: err.message || 'Failed to delete strategy.',
+      });
     } finally {
       setBusyId(null);
     }
   };
 
-  if (authLoading || !isAuthenticated) {
+  if (authLoading) {
+    return <PageSkeleton variant="strategies" />;
+  }
+
+  if (!isAuthenticated) {
     return null;
   }
 
@@ -158,6 +202,8 @@ export default function StrategiesPage() {
 
       {feedback && (
         <div
+          role="status"
+          aria-live="polite"
           className={`rounded-lg border px-4 py-2.5 text-xs ${
             feedback.type === 'success'
               ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
@@ -180,8 +226,9 @@ export default function StrategiesPage() {
           </div>
 
           <div>
-            <label className="mb-1 block text-[11px] text-slate-400">Strategy Name</label>
+            <label htmlFor={`${formId}-name`} className="mb-1 block text-[11px] text-slate-400">Strategy Name</label>
             <input
+              id={`${formId}-name`}
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
@@ -192,8 +239,9 @@ export default function StrategiesPage() {
 
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <label className="mb-1 block text-[11px] text-slate-400">Symbol</label>
+              <label htmlFor={`${formId}-symbol`} className="mb-1 block text-[11px] text-slate-400">Symbol</label>
               <select
+                id={`${formId}-symbol`}
                 value={symbol}
                 onChange={(e) => setSymbol(e.target.value)}
                 className="w-full rounded-xl border border-[#2a2c30] bg-[#181a1d] px-2.5 py-2 text-xs text-white outline-none focus:border-emerald-500"
@@ -206,8 +254,9 @@ export default function StrategiesPage() {
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-[11px] text-slate-400">Indicator</label>
+              <label htmlFor={`${formId}-indicator`} className="mb-1 block text-[11px] text-slate-400">Indicator</label>
               <select
+                id={`${formId}-indicator`}
                 value={indicatorType}
                 onChange={(e) => setIndicatorType(e.target.value)}
                 className="w-full rounded-xl border border-[#2a2c30] bg-[#181a1d] px-2.5 py-2 text-xs text-white outline-none focus:border-emerald-500"
@@ -316,8 +365,9 @@ export default function StrategiesPage() {
 
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <label className="mb-1 block text-[11px] text-slate-400">Timeframe</label>
+              <label htmlFor={`${formId}-interval`} className="mb-1 block text-[11px] text-slate-400">Timeframe</label>
               <select
+                id={`${formId}-interval`}
                 value={interval}
                 onChange={(e) => setInterval(e.target.value)}
                 className="w-full rounded-xl border border-[#2a2c30] bg-[#181a1d] px-2.5 py-2 text-xs text-white outline-none focus:border-emerald-500"
@@ -330,9 +380,11 @@ export default function StrategiesPage() {
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-[11px] text-slate-400">Bot Order Qty</label>
+              <label htmlFor={`${formId}-qty`} className="mb-1 block text-[11px] text-slate-400">Bot Order Qty</label>
               <input
+                id={`${formId}-qty`}
                 type="text"
+                inputMode="decimal"
                 value={orderQuantity}
                 onChange={(e) => setOrderQuantity(e.target.value)}
                 required
@@ -356,7 +408,12 @@ export default function StrategiesPage() {
             <h2 className="mb-3 text-sm font-semibold text-white">
               My Strategies ({strategies.length})
             </h2>
-            {strategies.length === 0 ? (
+            {loadingStrategies && strategies.length === 0 ? (
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                <div className="h-28 animate-pulse rounded-xl bg-[#181a1d]" />
+                <div className="h-28 animate-pulse rounded-xl bg-[#181a1d]" />
+              </div>
+            ) : strategies.length === 0 ? (
               <p className="py-6 text-center text-xs text-slate-400">
                 No strategies saved yet. Create one on the left to start backtesting.
               </p>
@@ -416,7 +473,8 @@ export default function StrategiesPage() {
                       <button
                         type="button"
                         disabled={busyId === s._id}
-                        onClick={() => handleDelete(s._id)}
+                        onClick={() => setPendingDelete(s)}
+                        aria-label={`Delete strategy ${s.name}`}
                         title="Delete Strategy"
                         className="ml-auto rounded-md border border-[#2a2c30] p-1.5 text-slate-400 hover:border-rose-500/40 hover:text-rose-300"
                       >
@@ -520,6 +578,21 @@ export default function StrategiesPage() {
           )}
         </div>
       </div>
+
+      <ConfirmModal
+        open={Boolean(pendingDelete)}
+        title="Delete Trading Strategy?"
+        description={
+          pendingDelete
+            ? `Are you sure you want to permanently remove "${pendingDelete.name}" (${pendingDelete.symbol} · ${pendingDelete.indicatorType})? Automated bot triggers for this rule will stop immediately.`
+            : ''
+        }
+        confirmLabel="Delete Strategy"
+        variant="danger"
+        busy={Boolean(pendingDelete && busyId === pendingDelete._id)}
+        onCancel={() => setPendingDelete(null)}
+        onConfirm={handleDelete}
+      />
     </div>
   );
 }
