@@ -3,13 +3,13 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
-  Activity,
   ArrowRight,
   Laptop,
   Monitor,
   Smartphone,
   Tablet,
 } from 'lucide-react';
+import { TradeForgeMark } from '@/components/TradeForgeLogo';
 import { usePriceStream } from '@/hooks/usePriceStream';
 import { formatPercent, formatPrice, isNegative, isPositive } from '@/lib/format';
 import HeroInteractiveTerminal from '@/components/HeroInteractiveTerminal';
@@ -428,7 +428,7 @@ export default function LandingShowcase() {
                     <>
                       <div className="flex items-center justify-between text-[10px] text-slate-400">
                         <span>9:41</span>
-                        <Activity className="h-3 w-3 text-[#5ef316]" />
+                        <TradeForgeMark size={14} />
                       </div>
                       <div className="mt-3 text-xs font-bold text-white">
                         Welcome to TradeForge

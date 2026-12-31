@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
-  Activity,
   ArrowRight,
   BookOpen,
   Briefcase,
@@ -20,6 +19,7 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
+import { TradeForgeMark } from '@/components/TradeForgeLogo';
 import { useAuth } from '@/context/AuthContext';
 import { formatMoney } from '@/lib/format';
 import { FAQ_ITEMS } from '@/components/FaqAccordion';
@@ -289,8 +289,8 @@ export default function Navbar() {
           onClick={() => setActiveMenu(null)}
           className="flex shrink-0 items-center gap-2.5"
         >
-          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-[#5ef316] to-[#36b505] text-[#08090a] shadow-md shadow-[#5ef316]/25">
-            <Activity className="h-4 w-4 stroke-[2.6]" />
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#5ef316]/35 bg-[#0e1012] p-1 shadow-[0_0_16px_rgba(94,243,22,0.18)]">
+            <TradeForgeMark size={24} />
           </div>
           <div className="flex items-center">
             <span className="text-base font-bold tracking-tight text-white">

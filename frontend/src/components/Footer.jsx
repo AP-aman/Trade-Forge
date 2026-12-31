@@ -5,11 +5,11 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
-  Activity,
   ArrowUpRight,
   ChevronRight,
   MessageSquarePlus,
 } from 'lucide-react';
+import { TradeForgeMark } from '@/components/TradeForgeLogo';
 import { useAuth } from '@/context/AuthContext';
 import { triggerFeedbackModal } from '@/components/FeedbackWidget';
 import ParticleBrandWatermark from '@/components/ParticleBrandWatermark';
@@ -305,8 +305,8 @@ export default function Footer() {
                 style={{ transform: 'translateZ(20px)' }}
               >
                 <div className="flex items-center gap-2">
-                  <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#08090a] text-[#5ef316]">
-                    <Activity className="h-4 w-4 stroke-[2.5]" />
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#08090a] p-1">
+                    <TradeForgeMark size={22} />
                   </div>
                   <span className="text-base font-extrabold tracking-tight text-[#08090a]">
                     TradeForge
@@ -390,9 +390,9 @@ export default function Footer() {
             {/* Floating Rotated 3D Parrot-Green TradeForge Cube */}
             <div
               aria-hidden="true"
-              className="hidden h-14 w-14 rotate-12 items-center justify-center rounded-2xl border border-[#b5ff80]/60 bg-gradient-to-br from-[#5ef316] to-[#9eff6b] text-[#08090a] shadow-[0_16px_36px_rgba(94,243,22,0.35)] sm:absolute sm:-top-5 sm:right-6 sm:flex"
+              className="hidden h-14 w-14 rotate-12 items-center justify-center rounded-2xl border-2 border-[#5ef316]/75 bg-[#0c0e0f] p-2 shadow-[0_16px_36px_rgba(94,243,22,0.28)] sm:absolute sm:-top-5 sm:right-6 sm:flex"
             >
-              <Activity className="h-7 w-7 stroke-[2.5]" />
+              <TradeForgeMark size={32} />
             </div>
 
             {/* 3 Organized Link Columns (Zero Wrapping Clutter) */}
