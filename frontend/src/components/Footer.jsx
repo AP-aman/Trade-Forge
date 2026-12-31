@@ -304,8 +304,8 @@ export default function Footer() {
                 className="relative flex items-center justify-between gap-2"
                 style={{ transform: 'translateZ(20px)' }}
               >
-                <div className="flex items-center gap-2">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#08090a] p-1">
+                <div className="group flex cursor-pointer items-center gap-2">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#08090a] p-1 transition-transform duration-300 group-hover:scale-105">
                     <TradeForgeMark size={22} />
                   </div>
                   <span className="text-base font-extrabold tracking-tight text-[#08090a]">
@@ -390,7 +390,7 @@ export default function Footer() {
             {/* Floating Rotated 3D Parrot-Green TradeForge Cube */}
             <div
               aria-hidden="true"
-              className="hidden h-14 w-14 rotate-12 items-center justify-center rounded-2xl border-2 border-[#5ef316]/75 bg-[#0c0e0f] p-2 shadow-[0_16px_36px_rgba(94,243,22,0.28)] sm:absolute sm:-top-5 sm:right-6 sm:flex"
+              className="group hidden h-14 w-14 rotate-12 cursor-pointer items-center justify-center rounded-2xl border-2 border-[#5ef316]/75 bg-[#0c0e0f] p-2 shadow-[0_16px_36px_rgba(94,243,22,0.28)] transition-all duration-300 hover:rotate-0 hover:scale-110 hover:border-[#5ef316] hover:shadow-[0_20px_44px_rgba(94,243,22,0.45)] sm:absolute sm:-top-5 sm:right-6 sm:flex"
             >
               <TradeForgeMark size={32} />
             </div>

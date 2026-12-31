@@ -287,14 +287,14 @@ export default function Navbar() {
         <Link
           href="/"
           onClick={() => setActiveMenu(null)}
-          className="flex shrink-0 items-center gap-2.5"
+          className="group flex shrink-0 items-center gap-2.5"
         >
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#5ef316]/35 bg-[#0e1012] p-1 shadow-[0_0_16px_rgba(94,243,22,0.18)]">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#5ef316]/35 bg-[#0e1012] p-1 shadow-[0_0_16px_rgba(94,243,22,0.18)] transition-all duration-300 group-hover:border-[#5ef316]/85 group-hover:shadow-[0_0_24px_rgba(94,243,22,0.4)]">
             <TradeForgeMark size={24} />
           </div>
           <div className="flex items-center">
             <span className="text-base font-bold tracking-tight text-white">
-              Trade<span className="text-[#5ef316]">Forge</span>
+              Trade<span className="text-[#5ef316] transition-colors duration-300 group-hover:text-[#8bff4d]">Forge</span>
             </span>
             <span className="ml-2 hidden rounded-md border border-[#2a2c30] bg-[#141517] px-1.5 py-0.5 text-[10px] font-medium text-slate-400 xl:inline-block">
               PAPER QUANT
