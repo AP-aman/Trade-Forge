@@ -299,7 +299,7 @@ export default function Navbar() {
             <span className="text-base font-bold tracking-tight text-white">
               Trade<span className="text-[#5ef316] transition-colors duration-300 group-hover:text-[#8bff4d]">Forge</span>
             </span>
-            <span className="ml-2 hidden rounded-md border border-[#2a2c30] bg-[#141517] px-1.5 py-0.5 text-[10px] font-medium text-slate-400 xl:inline-block">
+            <span className="ml-2 hidden rounded-md border border-[#2a2c30] bg-[#141517] px-1.5 py-0.5 text-[10px] font-medium text-slate-400 2xl:inline-block">
               PAPER QUANT
             </span>
           </div>
@@ -308,7 +308,7 @@ export default function Navbar() {
         {/* Olymptrade-Inspired Centered Floating Pill Navigation */}
         <nav
           aria-label="Primary menu"
-          className="hidden items-center gap-1 rounded-full border border-[#2a2c30] bg-[#161719]/95 px-2.5 py-1.5 shadow-xl lg:flex"
+          className="hidden items-center gap-0.5 whitespace-nowrap rounded-full border border-[#2a2c30] bg-[#161719]/95 px-2 py-1.5 shadow-xl lg:flex xl:gap-1 xl:px-2.5"
         >
           {PILL_ITEMS.map((item) => {
             const isOpen = activeMenu === item.id;
@@ -334,7 +334,7 @@ export default function Navbar() {
                   }
                 }}
                 aria-expanded={isOpen}
-                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
+                className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1.5 text-xs font-medium transition xl:px-3.5 ${
                   isOpen
                     ? 'bg-[#25272b] text-white'
                     : 'text-slate-300 hover:bg-[#1f2125] hover:text-white'
@@ -369,7 +369,7 @@ export default function Navbar() {
           >
             <Search className="h-3.5 w-3.5" />
             <kbd
-              className={`hidden rounded border px-1 py-0.5 font-mono text-[9px] font-semibold xl:inline-block ${
+              className={`hidden whitespace-nowrap rounded border px-1.5 py-0.5 font-mono text-[9px] font-semibold xl:inline-block ${
                 commandOpen
                   ? 'border-[#08090a]/30 text-[#08090a]'
                   : 'border-[#2f3237] bg-[#0e1012] text-slate-400'
